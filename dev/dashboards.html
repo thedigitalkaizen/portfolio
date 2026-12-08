@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Lead Ops demo screens</title>
+<!-- Dev only: demo dashboards with made-up data. Figures and names are blurred on purpose. Render one with ?s=<screen> -->
+<style>
+@font-face{font-family:"Inter Tight";src:url(../fonts/inter-tight-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Inter Tight";src:url(../fonts/inter-tight-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"Inter Tight";src:url(../fonts/inter-tight-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Inter Tight";src:url(../fonts/inter-tight-700.woff2) format("woff2");font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F4F7FD;--card:#fff;--ink:#0E1730;--txt:#33415F;--mut:#7A86A3;--line:#E5EAF4;--blue:#2F6BFF;--vio:#7B4DFF;--cor:#FF6B4A;--grn:#16B67A;--amb:#F5A524;--cy:#12B5E5}
+html,body{width:1440px;height:var(--h,900px);overflow:hidden;background:var(--bg);font:14px/1.4 "Inter Tight",system-ui,sans-serif;color:var(--txt)}
+.app{display:grid;grid-template-columns:232px 1fr;height:100%}
+.side{background:#0E1730;color:#C9D3EA;padding:22px 16px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font:700 18px "Inter Tight";margin:0 6px 22px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--vio));display:grid;place-items:center;font-style:normal;font-size:14px}
+.side h6{font:600 10px "Inter Tight";letter-spacing:.14em;color:#6F7EA3;margin:14px 8px 6px}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;font-size:13.5px}
+.side a.on{background:rgba(47,107,255,.22);color:#fff}
+.side a span{width:8px;height:8px;border-radius:3px;background:#3A4A72}
+.side a.on span{background:var(--blue)}
+.side .bot{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#17223F}
+.av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#FFB59E,#FF6B4A);flex:none}
+.main{padding:22px 28px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.top{display:flex;align-items:center;gap:14px}
+.top h1{font:700 24px "Inter Tight";color:var(--ink);letter-spacing:-.02em}
+.top .sub{color:var(--mut);font-size:13px}
+.top .sp{flex:1}
+.chip{padding:7px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:12.5px;color:var(--txt);white-space:nowrap}
+.chip.live{color:var(--grn);border-color:#BFEBD9;background:#EFFBF5}
+.btn{padding:9px 15px;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;font-size:13px}
+.tabs{display:flex;gap:6px}.tabs b{font-weight:500;padding:8px 14px;border-radius:99px;color:var(--mut);font-size:13px}.tabs b.on{background:#fff;color:var(--ink);box-shadow:0 2px 10px -4px rgba(20,40,100,.25)}
+.grid{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 6px 20px -16px rgba(20,40,100,.35);min-width:0}
+.card h4{font:600 13.5px "Inter Tight";color:var(--ink);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.card h4 small{margin-left:auto;font-weight:500;color:var(--mut);font-size:12px}
+.kpi .l{font:600 10.5px "Inter Tight";letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
+.kpi .v{font:700 30px "Inter Tight";color:var(--ink);margin:6px 0 4px;letter-spacing:-.02em}
+.kpi .d{font-size:12px;color:var(--grn)}.kpi .d.dn{color:var(--cor)}
+.kpi{position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-20px;top:-20px;width:90px;height:90px;border-radius:50%;background:var(--c,var(--blue));opacity:.09}
+.b{filter:blur(4.5px);user-select:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:600 10.5px "Inter Tight";letter-spacing:.08em;color:var(--mut);text-transform:uppercase;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
+.t-g{background:#E6F8F0;color:#0E9C67}.t-b{background:#EAF0FF;color:#2F6BFF}.t-a{background:#FFF4E0;color:#C27C00}.t-r{background:#FFECE7;color:#E2512F}.t-v{background:#F1ECFF;color:#6A3FF0}
+.row{display:flex;align-items:center;gap:10px}
+.bar{height:8px;border-radius:99px;background:#EEF2FA;overflow:hidden;flex:1}.bar i{display:block;height:100%;border-radius:99px;background:var(--c,var(--blue))}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+svg text{font:11px "Inter Tight";fill:var(--mut)}
+.kan{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.col{background:#EDF1FA;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.col h5{font:600 12px "Inter Tight";color:var(--ink);display:flex;justify-content:space-between;padding:2px 4px 4px}
+.lc{background:#fff;border-radius:11px;padding:10px;border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:12px}
+.lp{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pg{height:150px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,#EAF0FF,#fff);position:relative;padding:14px}
+.pg .h{height:12px;width:70%;border-radius:6px;background:#0E1730;margin-bottom:8px}.pg .h2{height:8px;width:50%;border-radius:6px;background:#AAB6D3;margin-bottom:14px}
+.pg .f{position:absolute;right:12px;top:12px;bottom:12px;width:38%;border-radius:10px;background:#fff;box-shadow:0 6px 16px -8px rgba(20,40,100,.3);padding:10px;display:flex;flex-direction:column;gap:6px}
+.pg .f i{height:9px;border-radius:5px;background:#E5EAF4}.pg .f i:last-child{background:var(--blue);height:14px;margin-top:auto}
+.wa{background:#E9F6EC;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;min-height:190px}
+.msg{background:#fff;border-radius:12px 12px 12px 4px;padding:10px 12px;font-size:12.5px;max-width:92%;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.msg.me{align-self:flex-end;background:#D7F8CF;border-radius:12px 12px 4px 12px}
+.cta{display:flex;gap:6px}.cta span{flex:1;text-align:center;padding:7px;border-radius:9px;background:#fff;color:#1A8D5F;font-weight:600;font-size:12px}
+</style></head>
+<body><div class="app"><aside class="side" id="side"></aside><main class="main" id="main"></main></div>
+<script>
+// deterministic demo data
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const R = (a, b) => Math.round(a + rnd() * (b - a));
+const fmt = n => n.toLocaleString('en-IN');
+const B = x => `<span class="b">${x}</span>`;
+const NAV = [['MAIN', ['Overview', 'All leads', 'Pipeline']], ['MARKETING', ['Meta Ads', 'Campaigns', 'Landing pages']], ['OPERATIONS', ['Automation', 'WA templates', 'Applications', 'Team']]];
+const KEY = { overview: 'Overview', leads: 'Pipeline', 'meta-ads': 'Meta Ads', campaigns: 'Campaigns', 'landing-pages': 'Landing pages', automation: 'Automation', 'wa-templates': 'WA templates', applications: 'Applications', 'team-hub': 'Team' };
+const s = new URLSearchParams(location.search).get('s') || 'overview';
+document.getElementById('side').innerHTML = `<div class="logo"><i>L</i>Lead Ops</div>` + NAV.map(([h, items]) => `<h6>${h}</h6>` + items.map(n => `<a class="${KEY[s] === n ? 'on' : ''}"><span></span>${n}</a>`).join('')).join('') +
+  `<div class="bot"><span class="av"></span><div><div style="color:#fff;font-weight:600;font-size:13px">${B('Admin user')}</div><div style="font-size:11px;color:#6F7EA3">Director</div></div></div>`;
+const head = (t, sub, extra = '') => `<div class="top"><div><h1>${t}</h1><div class="sub">${sub}</div></div><span class="sp"></span>${extra}<span class="chip live">● Live · synced ${B('4 min')} ago</span><span class="chip">Last 30 days ▾</span><span class="btn">+ New</span></div>`;
+const kpis = list => `<div class="grid" style="grid-template-columns:repeat(${list.length},1fr)">` + list.map(([l, v, d, c, dn]) => `<div class="card kpi" style="--c:${c}"><div class="l">${l}</div><div class="v">${B(v)}</div><div class="d ${dn ? 'dn' : ''}">${dn ? '▼' : '▲'} ${B(d)} vs last period</div></div>`).join('') + `</div>`;
+const series = (n, base, vol, trend) => Array.from({ length: n }, (_, i) => Math.max(4, base + i * trend + (rnd() - .5) * vol));
+const line = (w, h, sets, labels) => {
+  const max = Math.max(...sets.flatMap(s => s.d)) * 1.12, n = sets[0].d.length;
+  const X = i => 30 + i * (w - 40) / (n - 1), Y = v => h - 24 - v / max * (h - 40);
+  let g = ''; for (let k = 0; k < 4; k++) { const y = 16 + k * (h - 40) / 3; g += `<line x1="30" x2="${w - 10}" y1="${y}" y2="${y}" stroke="#EEF2FA"/>`; }
+  const paths = sets.map(st => { const p = st.d.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(''); return (st.fill ? `<path d="${p}L${X(n - 1)},${h - 24}L30,${h - 24}Z" fill="${st.c}" opacity=".10"/>` : '') + `<path d="${p}" fill="none" stroke="${st.c}" stroke-width="2.4" stroke-linejoin="round"/>`; }).join('');
+  const lab = (labels || []).map((t, i) => `<text x="${X(Math.round(i * (n - 1) / (labels.length - 1)))}" y="${h - 6}" text-anchor="middle">${t}</text>`).join('');
+  return `<svg width="100%" viewBox="0 0 ${w} ${h}">${g}${paths}${lab}</svg>`;
+};
+const bars = (w, h, d, c, labels) => { const max = Math.max(...d) * 1.1, bw = (w - 40) / d.length; return `<svg width="100%" viewBox="0 0 ${w} ${h}">` + d.map((v, i) => { const bh = v / max * (h - 34); return `<rect x="${30 + i * bw + bw * .2}" y="${h - 22 - bh}" width="${bw * .6}" height="${bh}" rx="5" fill="${Array.isArray(c) ? c[i % c.length] : c}"/>`; }).join('') + (labels || []).map((t, i) => `<text x="${30 + i * bw + bw / 2}" y="${h - 6}" text-anchor="middle">${t}</text>`).join('') + `</svg>`; };
+const donut = (parts, size = 150) => { let a = 0; const r = 52, C = 2 * Math.PI * r, tot = parts.reduce((x, p) => x + p[1], 0); return `<svg width="${size}" height="${size}" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" stroke="#EEF2FA" stroke-width="20"/>` + parts.map(([, v, c]) => { const len = v / tot * C; const el = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${len - 2} ${C}" stroke-dashoffset="${-a}" transform="rotate(-90 75 75)"/>`; a += len; return el; }).join('') + `</svg>`; };
+const legend = parts => parts.map(([n, v, c]) => `<div class="row" style="margin:7px 0"><span class="dot" style="background:${c}"></span>${n}<span style="margin-left:auto">${B(v + '%')}</span></div>`).join('');
+const BR = ['North branch', 'South branch', 'West branch', 'Central branch', 'Online desk'];
+const COUNTRIES = ['UK', 'Canada', 'Australia', 'Ireland', 'Germany', 'New Zealand'];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const W4 = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+const C = ['#2F6BFF', '#7B4DFF', '#12B5E5', '#16B67A', '#F5A524', '#FF6B4A'];
+const M = document.getElementById('main');
+const S = {
+  overview: () => head('Overview', 'Every lead, every branch, one screen') + kpis([['Total leads', fmt(R(3000, 4000)), '18%', C[0]], ['Contacted < 15 min', R(80, 95) + '%', '9%', C[3]], ['Cost per lead', '₹' + R(120, 220), '12%', C[1]], ['Hot leads', fmt(R(300, 500)), '22%', C[5]]]) +
+    `<div class="grid" style="grid-template-columns:1.7fr 1fr"><div class="card"><h4>Leads per day <small>by source</small></h4>${line(820, 260, [{ d: series(30, 90, 40, 2.2), c: C[0], fill: 1 }, { d: series(30, 50, 26, 1.1), c: C[1] }, { d: series(30, 24, 16, .6), c: C[2] }], ['1', '8', '15', '22', '30'])}<div class="row" style="gap:18px;font-size:12px;margin-top:6px"><span class="row"><span class="dot" style="background:${C[0]}"></span>Meta lead forms</span><span class="row"><span class="dot" style="background:${C[1]}"></span>Landing pages</span><span class="row"><span class="dot" style="background:${C[2]}"></span>WhatsApp</span></div></div>
+    <div class="card"><h4>Leads by branch</h4>${BR.map((b, i) => `<div class="row" style="margin:12px 0">${b}<span style="margin-left:auto;width:52%" class="bar" ><i style="width:${R(35, 95)}%;--c:${C[i]}"></i></span><span style="width:40px;text-align:right">${B(R(200, 900))}</span></div>`).join('')}</div></div>
+    <div class="grid" style="grid-template-columns:1fr 1.2fr"><div class="card"><h4>Funnel</h4>${['Lead received', 'Contacted', 'Counselled', 'Applied', 'Enrolled'].map((n, i) => `<div class="row" style="margin:10px 0"><span style="width:110px">${n}</span><span class="bar"><i style="width:${100 - i * 19}%;--c:${C[i]}"></i></span><span style="width:46px;text-align:right">${B(fmt(R(100, 3000)))}</span></div>`).join('')}</div>
+    <div class="card"><h4>Newest leads <small>auto-assigned</small></h4><table><tr><th>Lead</th><th>Course</th><th>Branch</th><th>Status</th></tr>${Array.from({ length: 5 }, (_, i) => `<tr><td>${B('Student name ' + (i + 1))}</td><td>${['MSc Data', 'MBA', 'BSc Nursing', 'MEng', 'MA Design'][i]} · ${COUNTRIES[i]}</td><td>${BR[i % 4]}</td><td><span class="tag ${['t-g', 't-b', 't-a', 't-v', 't-g'][i]}">${['Contacted', 'New', 'Follow-up', 'Counselled', 'Contacted'][i]}</span></td></tr>`).join('')}</table></div></div>`,
+  'meta-ads': () => head('Meta Ads', 'Spend, leads and cost per lead, synced from Meta every hour') + kpis([['Spend', '₹' + fmt(R(300000, 600000)), '8%', C[0]], ['Leads', fmt(R(2500, 4000)), '15%', C[3]], ['Cost per lead', '₹' + R(120, 220), '6%', C[1]], ['CTR', (R(12, 30) / 10) + '%', '3%', C[2]], ['Reach', fmt(R(500000, 900000)), '11%', C[4]]]) +
+    `<div class="grid" style="grid-template-columns:1.6fr 1fr"><div class="card"><h4>Spend vs leads <small>daily</small></h4>${line(820, 290, [{ d: series(30, 60, 20, 1.2), c: C[0], fill: 1 }, { d: series(30, 40, 18, 1.4), c: C[5] }], ['1', '8', '15', '22', '30'])}</div>
+    <div class="card"><h4>Leads by placement</h4><div class="row" style="gap:18px">${donut([['Reels', 41, C[0]], ['Feed', 27, C[1]], ['Stories', 19, C[2]], ['Explore', 13, C[4]]])}<div style="flex:1">${legend([['Reels', 41, C[0]], ['Feed', 27, C[1]], ['Stories', 19, C[2]], ['Explore', 13, C[4]]])}</div></div></div></div>
+    <div class="card"><h4>Top campaigns</h4><table><tr><th>Campaign</th><th>Status</th><th>Spend</th><th>Leads</th><th>CPL</th><th>CTR</th><th>Trend</th></tr>${['UK · Masters · Lead form', 'Canada · PG Diploma', 'Australia · Nursing', 'Ireland · MSc', 'Retargeting · Site visitors'].map((n, i) => `<tr><td>${n}</td><td><span class="tag ${i === 4 ? 't-a' : 't-g'}">${i === 4 ? 'Learning' : 'Active'}</span></td><td>${B('₹' + fmt(R(20000, 120000)))}</td><td>${B(R(100, 900))}</td><td>${B('₹' + R(90, 260))}</td><td>${B(R(10, 30) / 10 + '%')}</td><td style="width:160px">${line(160, 36, [{ d: series(12, 20, 10, .8), c: C[i] }])}</td></tr>`).join('')}</table></div>`,
+  campaigns: () => head('Campaigns', 'Every ad set, its budget and its leads') + `<div class="tabs"><b class="on">All</b><b>Active</b><b>Learning</b><b>Paused</b></div>` +
+    `<div class="grid" style="grid-template-columns:repeat(4,1fr)">${Array.from({ length: 12 }, (_, i) => `<div class="card"><div class="row" style="margin-bottom:8px"><span class="tag ${['t-g', 't-g', 't-a', 't-g', 't-b', 't-g', 't-a', 't-g'][i % 8]}">${['Active', 'Active', 'Learning', 'Active', 'Scaling', 'Active', 'Learning', 'Active'][i % 8]}</span><span style="margin-left:auto;color:var(--mut);font-size:12px">Lead form</span></div><div style="font-weight:600;color:var(--ink);margin-bottom:10px">${COUNTRIES[i % 6]} · ${['Masters', 'MBA', 'Nursing', 'PG Diploma', 'Engineering', 'Design', 'Foundation', 'MSc'][i % 8]}</div><div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px"><div><div style="color:var(--mut)">Spend</div>${B('₹' + fmt(R(9000, 90000)))}</div><div><div style="color:var(--mut)">Leads</div>${B(R(40, 600))}</div><div><div style="color:var(--mut)">CPL</div>${B('₹' + R(90, 260))}</div></div>${line(280, 60, [{ d: series(14, 20, 12, .7), c: C[i % 6], fill: 1 }])}<div class="row" style="font-size:12px;color:var(--mut)">Daily budget ${B('₹' + fmt(R(1000, 6000)))}<span style="margin-left:auto;color:var(--blue)">View ad sets →</span></div></div>`).join('')}</div>`,
+  'landing-pages': () => head('Landing pages', 'One page per branch, with Pixel and Conversions API') + kpis([['Visits', fmt(R(20000, 40000)), '14%', C[0]], ['Form submits', fmt(R(1200, 2400)), '19%', C[3]], ['Conversion rate', (R(50, 80) / 10) + '%', '1.2 pts', C[1]], ['Events matched', R(88, 97) + '%', '4%', C[2]]]) +
+    `<div class="lp">${BR.slice(0, 3).concat(['Nursing intake', 'Masters intake', 'Webinar sign-up']).map((n, i) => `<div class="card"><div class="pg"><div class="h"></div><div class="h2"></div><div class="h2" style="width:40%"></div><div class="f"><i></i><i></i><i></i><i></i></div></div><div class="row" style="margin-top:12px"><b style="color:var(--ink);font-weight:600">${n}</b><span class="tag t-g" style="margin-left:auto">Pixel + CAPI ✓</span></div><div class="row" style="margin-top:8px;font-size:12px;color:var(--mut)">Visits ${B(fmt(R(2000, 9000)))} · Submits ${B(R(100, 700))} · CVR ${B(R(40, 90) / 10 + '%')}</div></div>`).join('')}</div>`,
+  automation: () => head('Automation', 'Follow-up that runs itself') + kpis([['Messages sent today', fmt(R(400, 900)), '10%', C[3]], ['Replies', fmt(R(100, 300)), '7%', C[0]], ['No-shows followed up', R(20, 60), '12%', C[4]], ['Overdue tasks', R(2, 9), '40%', C[5], 1]]) +
+    `<div class="grid" style="grid-template-columns:1.5fr 1fr"><div class="card"><h4>Scheduled automations</h4><table><tr><th>Automation</th><th>Schedule</th><th>Last run</th><th>Status</th></tr>${[['New lead → WhatsApp welcome', 'Instant'], ['Branch manager alert', 'Instant'], ['No-show reminder', 'Daily, 9 AM'], ['Inactive lead nudge', 'Daily, 11 AM'], ['Intake deadline reminder', 'Weekly, Mon'], ['Lead score refresh', 'Nightly'], ['Birthday greeting', 'Daily, 8 AM'], ['Monthly performance report', '1st of month']].map(([n, t], i) => `<tr><td>${n}</td><td>${t}</td><td>${B(R(1, 59) + ' min ago')}</td><td><span class="tag ${i === 7 ? 't-b' : 't-g'}">${i === 7 ? 'Scheduled' : 'Running'}</span></td></tr>`).join('')}</table></div>
+    <div class="card"><h4>Messages by hour</h4>${bars(420, 300, series(12, 40, 30, 2), C[0], ['8', '10', '12', '2', '4', '6'].flatMap(x => [x, '']).slice(0, 12))}</div></div>`,
+  'wa-templates': () => head('WhatsApp templates', 'Approved templates the automations send') + `<div class="tabs"><b class="on">All</b><b>Marketing</b><b>Utility</b><b>Pending</b></div>` +
+    `<div class="grid" style="grid-template-columns:repeat(3,1fr)">${[['Welcome — new enquiry', 'Hi {{name}}, thanks for asking about studying in {{country}}! A counsellor will call you shortly.', 'Book a call'], ['Missed call follow-up', 'Hi {{name}}, we tried to reach you about your {{course}} enquiry. When is a good time?', 'Call me now'], ['Intake deadline', 'Applications for the {{month}} intake close on {{date}}. Want help finishing yours?', 'Yes, help me'], ['Document checklist', 'Here is your document checklist for {{country}}. Reply DONE when ready.', 'View list'], ['Webinar reminder', 'Your free study-abroad webinar starts in 1 hour. Join here.', 'Join now'], ['Visa update', 'Good news, {{name}}! Your visa status has changed. Tap to see details.', 'See status']].map(([n, m, b], i) => `<div class="card"><div class="row" style="margin-bottom:10px"><b style="color:var(--ink);font-weight:600">${n}</b><span class="tag ${i === 4 ? 't-a' : 't-g'}" style="margin-left:auto">${i === 4 ? 'Pending' : 'Approved'}</span></div><div class="wa"><div class="msg">${m.replace(/\{\{(\w+)\}\}/g, (_, k) => `<b style="color:#1A8D5F">{{${k}}}</b>`)}</div><div class="cta"><span>${b}</span><span>Not now</span></div></div><div class="row" style="margin-top:10px;font-size:12px;color:var(--mut)">Sent ${B(fmt(R(300, 4000)))} · Read ${B(R(70, 96) + '%')}</div></div>`).join('')}</div>`,
+  applications: () => head('Applications', 'From enquiry to visa') + kpis([['Applications', fmt(R(400, 900)), '16%', C[0]], ['Offers', fmt(R(200, 500)), '12%', C[3]], ['Visa approved', fmt(R(100, 300)), '9%', C[1]], ['Pending', R(30, 90), '5%', C[4]]]) +
+    `<div class="grid" style="grid-template-columns:1.6fr 1fr"><div class="card"><h4>Applications over time</h4>${line(820, 260, [{ d: series(12, 30, 14, 3), c: C[0], fill: 1 }, { d: series(12, 16, 10, 2), c: C[3] }], ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'])}</div>
+    <div class="card"><h4>By country</h4><div class="row" style="gap:16px">${donut(COUNTRIES.slice(0, 5).map((c, i) => [c, [32, 24, 19, 14, 11][i], C[i]]))}<div style="flex:1">${legend(COUNTRIES.slice(0, 5).map((c, i) => [c, [32, 24, 19, 14, 11][i], C[i]]))}</div></div></div></div>
+    <div class="kan">${['Documents', 'Applied', 'Offer', 'Visa filed', 'Approved'].map((h, k) => `<div class="col"><h5>${h}<span>${B(R(10, 80))}</span></h5>${Array.from({ length: 2 }, (_, i) => `<div class="lc"><b style="color:var(--ink)">${B('Student ' + (k * 2 + i + 1))}</b><span>${['MSc', 'MBA', 'BSc', 'MEng', 'MA'][(k + i) % 5]} · ${COUNTRIES[(k + i) % 6]}</span><div class="row"><span class="tag ${['t-b', 't-v', 't-g', 't-a', 't-g'][k]}">${h}</span><span class="av" style="width:20px;height:20px;margin-left:auto"></span></div></div>`).join('')}</div>`).join('')}</div>`,
+  'team-hub': () => head('Team', 'Who is on today, and how each counsellor is doing') + kpis([['Present today', R(20, 30) + '/' + 32, '2', C[3]], ['Calls made', fmt(R(400, 800)), '9%', C[0]], ['Avg first response', R(4, 12) + ' min', '18%', C[1]], ['Sessions booked', R(60, 140), '11%', C[2]]]) +
+    `<div class="grid" style="grid-template-columns:1.5fr 1fr"><div class="card"><h4>Counsellor leaderboard <small>this month</small></h4><table><tr><th>Counsellor</th><th>Branch</th><th>Leads</th><th>Contacted</th><th>Conversion</th><th></th></tr>${Array.from({ length: 7 }, (_, i) => `<tr><td><span class="row"><span class="av" style="width:24px;height:24px;background:linear-gradient(135deg,${C[i % 6]},#fff)"></span>${B('Counsellor ' + (i + 1))}</span></td><td>${BR[i % 5]}</td><td>${B(R(80, 300))}</td><td>${B(R(70, 99) + '%')}</td><td>${B(R(8, 30) + '%')}</td><td style="width:130px"><span class="bar"><i style="width:${95 - i * 10}%;--c:${C[i % 6]}"></i></span></td></tr>`).join('')}</table></div>
+    <div class="card"><h4>Calls per day</h4>${bars(420, 240, series(7, 60, 30, 4), C, DAYS)}<h4 style="margin-top:14px">Shift coverage</h4>${['Morning', 'Afternoon', 'Evening'].map((n, i) => `<div class="row" style="margin:9px 0"><span style="width:80px">${n}</span><span class="bar"><i style="width:${[92, 78, 64][i]}%;--c:${C[i + 2]}"></i></span></div>`).join('')}</div></div>`,
+};
+M.innerHTML = (S[s] || S.overview)();
+document.documentElement.style.setProperty('--h', (new URLSearchParams(location.search).get('h') || 900) + 'px');
+</script></body></html>
