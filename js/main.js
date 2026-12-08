@@ -34,7 +34,7 @@ $('#certs').innerHTML = D.CERTS.map(([i, n, s]) => `<li><span class="ci">${i}</s
 
 /* ---------- BRANDS: flip cards ---------- */
 $('#flips').innerHTML = D.BRANDS.map(b => `<button class="flip reveal" type="button" aria-label="${b.name}: ${b.did.join(', ')}"><span class="flip-in">
-  <span class="face front"><span class="ini">${b.ini}</span><strong>${b.name}</strong><small class="mono">${b.sector}</small></span>
+  <span class="face front" style="--bc:${b.color}"><span class="ini">${b.ini}</span><strong class="wm wm-${b.look}">${b.name}</strong><small>${b.site ? `<b>${b.site}</b>` : ''}${b.sector}</small></span>
   <span class="face back"><small class="mono">WHAT I DID</small><ul>${b.did.map(d => `<li>${d}</li>`).join('')}</ul><strong>${b.name}</strong></span>
 </span></button>`).join('');
 $$('.flip').forEach(f => f.onclick = () => f.classList.toggle('on'));
@@ -54,7 +54,12 @@ $('#caseList').innerHTML = D.CASES.map((c, i) => `<article class="cs reveal">
 </article>`).join('');
 
 /* ---------- LEAD OPS ---------- */
-$('#results').innerHTML = D.RESULTS.map(r => `<li><b data-val="${r.value}">${r.value || '—'}</b>${r.label}</li>`).join('');
+if (D.RESULTS.some(r => /XX/.test(r.value))) {
+  // no real numbers yet: show what changed, without figures
+  $('#results').classList.add('points');
+  $('#results').innerHTML = D.RESULT_POINTS.map(t => `<li>${t}</li>`).join('');
+  $('.res .demo')?.remove();
+} else $('#results').innerHTML = D.RESULTS.map(r => `<li><b data-val="${r.value}">${r.value || '—'}</b>${r.label}</li>`).join('');
 const steps = $('#caseSteps'), shots = $('#caseShots');
 D.LEADOPS.forEach(([h, p, img], i) => {
   steps.append(el('li', i ? '' : 'on', `<span class="mono n">0${i + 1} / 0${D.LEADOPS.length}</span><h3>${h}</h3><p>${p}</p><img src="${S}${img}.jpg" alt="${h} — Lead Ops screen, figures blurred" loading="lazy">`));
@@ -302,6 +307,29 @@ const pickTarget = self => {
   return vis.length ? vis[Math.floor(Math.random() * vis.length)] : null;
 };
 const place = a => { a.node.style.transform = `translate3d(${a.x}px,${a.y}px,0)`; };
+/* selection box with handles + label, follows its element while the page scrolls */
+const boxes = new Set();
+const fitBox = b => { const r = b._t.getBoundingClientRect(); b.style.transform = `translate3d(${r.left - 6}px,${r.top - 6}px,0)`; b.style.width = r.width + 12 + 'px'; b.style.height = r.height + 12 + 'px'; };
+const boxLoop = () => { boxes.forEach(fitBox); if (boxes.size) requestAnimationFrame(boxLoop); };
+const selectBox = (t, a, task) => {
+  const short = a.name.replace(' agent', '');
+  const b = el('div', 'sel', `<span class="sel-tag" style="background:${a.color}">${short} · ${task}</span><i></i><i></i><i></i><i></i><span class="sel-done" style="background:${a.color}">✓ done</span>`);
+  b.style.setProperty('--c', a.color); b._t = t;
+  layer.append(b); fitBox(b);
+  if (!boxes.size) requestAnimationFrame(boxLoop);
+  boxes.add(b);
+  return b;
+};
+const ripple = a => { const r = el('span', 'ag-ripple'); r.style.cssText = `left:${a.x}px;top:${a.y}px;border-color:${a.color}`; layer.append(r); setTimeout(() => r.remove(), 900); };
+/* activity log under the HUD: last 3 tasks with the section they happened in */
+const log = el('ul', 'hud-log'); hud.append(log);
+const logTask = (a, task, t) => {
+  const sec = t && t.closest('section');
+  const where = sec ? ($('h2', sec)?.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30) : 'Hero';
+  const li = el('li', '', `<i style="background:${a.color}"></i><b>${a.name}</b> · ${task.toLowerCase()} <span>— ${where}</span>`);
+  log.prepend(li);
+  while (log.children.length > 3) log.lastChild.remove();
+};
 const act = a => {
   if (paused || a.i >= agentCount()) { a.node.classList.add('off'); a.timer = setTimeout(() => act(a), 1500); return; }
   a.node.classList.remove('off');
@@ -318,9 +346,15 @@ const act = a => {
     if (paused) return act(a);
     const task = a.tasks[Math.floor(Math.random() * a.tasks.length)];
     const bub = $('.ag-task', a.node); bub.textContent = task; a.node.classList.add('busy');
-    if (t) { t.classList.add('agent-hit'); setTimeout(() => t.classList.remove('agent-hit'), 1400); }
+    ripple(a);
+    const box = t ? selectBox(t, a, task) : null;
     $('#hudTasks').textContent = ++tasks;
-    a.timer = setTimeout(() => { a.node.classList.remove('busy'); act(a); }, 1800 + Math.random() * 1200);
+    logTask(a, task, t);
+    a.timer = setTimeout(() => {
+      a.node.classList.remove('busy');
+      if (box) { box.classList.add('done'); setTimeout(() => { boxes.delete(box); box.remove(); }, 900); }
+      act(a);
+    }, 2200 + Math.random() * 1400);
   }, 1500);
 };
 agents.forEach((a, k) => { place(a); a.timer = setTimeout(() => act(a), 600 + k * 450); });
@@ -328,7 +362,57 @@ const pauseBtn = $('#hudPause');
 const setPaused = p => { paused = p; hud.classList.toggle('paused', p); pauseBtn.textContent = p ? 'Resume' : 'Pause'; layer.classList.toggle('hidden', p); $('#hudCount').textContent = p ? 0 : agentCount(); };
 pauseBtn.onclick = () => setPaused(!paused);
 setPaused(paused);
+/* Recruiter mode: agents off by default (they can still press Resume) */
+const agentsForMode = () => { if (reduce) return; setPaused(document.body.dataset.mode === 'recruiter'); };
+$$('.mode button').forEach(b => b.addEventListener('click', agentsForMode));
+agentsForMode();
+
+/* ---------- GREETING BUBBLE ---------- */
+const hi = el('div', 'hi', `
+  <div class="hi-card" role="dialog" aria-label="Welcome">
+    <button class="hi-x" type="button" aria-label="Close">×</button>
+    <p class="hi-t">Hi! I'm Hanif 👋</p>
+    <p class="hi-p" data-for="client">Performance marketer, working with ${D.AGENTS.length} AI agents. Want the 1-minute tour?</p>
+    <p class="hi-p" data-for="recruiter">Performance marketer with 6+ years in paid media and growth systems. Want the 1-minute tour?</p>
+    <div class="hi-b"><button class="btn primary sm" type="button" data-hi="film">Watch the film</button><a class="btn ghost sm" href="#contact" data-hi="hire" data-for="client">Hire me</a><a class="btn ghost sm" href="${D.CONTACT.linkedin}" target="_blank" rel="noopener" data-for="recruiter">LinkedIn</a></div>
+  </div>
+  <button class="hi-av" type="button" aria-label="Say hi"><img src="media/me/hanif-cutout.png" alt=""><span class="hi-on"></span></button>`);
+document.body.append(hi);
+const openHi = o => hi.classList.toggle('open', o);
+$('.hi-av', hi).onclick = () => openHi(!hi.classList.contains('open'));
+$('.hi-x', hi).onclick = () => { openHi(false); try { sessionStorage.setItem('hs-hi', '1'); } catch (e) {} };
+$('[data-hi=film]', hi).onclick = () => { openHi(false); $('.hero-reel').click(); };
+$$('a', hi).forEach(x => x.addEventListener('click', () => openHi(false)));
+let hiSeen = null; try { hiSeen = sessionStorage.getItem('hs-hi'); } catch (e) {}
+if (!hiSeen) setTimeout(() => openHi(true), 3500);
 addEventListener('resize', () => { if (!paused) $('#hudCount').textContent = agentCount(); });
+
+/* ---------- ANALYTICS (off until IDs are set in data.js) ---------- */
+const A = D.ANALYTICS || {};
+const addScript = src => { const sc = document.createElement('script'); sc.async = true; sc.src = src; document.head.append(sc); };
+if (A.ga4) {
+  addScript(`https://www.googletagmanager.com/gtag/js?id=${A.ga4}`);
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date()); gtag('config', A.ga4);
+}
+if (A.metaPixel) {
+  !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', A.metaPixel); fbq('track', 'PageView');
+}
+const track = (name, meta = {}) => {
+  if (window.gtag) gtag('event', name, meta);
+  if (window.fbq) { const std = { generate_lead: 'Lead', contact: 'Contact' }[name]; std ? fbq('track', std, meta) : fbq('trackCustom', name, meta); }
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('a,button'); if (!t) return;
+  const h = t.getAttribute('href') || '';
+  if (t.dataset.track) track(t.dataset.track);
+  else if (h.startsWith('https://wa.me')) track('contact', { method: 'whatsapp' });
+  else if (h.startsWith('mailto:') || h.startsWith('tel:')) track('contact', { method: h.split(':')[0] });
+  else if (h.includes('linkedin.com')) track('linkedin_click');
+  else if (t.dataset.hi === 'film' || t.closest('[data-video]')) track('video_play');
+});
+$('#ctForm').addEventListener('submit', () => track('generate_lead', { method: via }));
 
 /* ---------- REVEAL ---------- */
 const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: .1 });

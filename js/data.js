@@ -38,20 +38,23 @@ AGENTS: [
   { name: 'Report agent', color: '#EAB308', tasks: ['Pulling spend by campaign', 'Writing the client summary', 'Charting cost per lead', 'Sending the Monday report'] },
 ],
 
+// Paste your IDs to switch tracking on (empty = off). GA4 looks like G-XXXXXXX; the Meta Pixel ID is a number.
+ANALYTICS: { ga4: '', metaPixel: '' },
+
 TICKER: ['Meta Ads', 'Google Ads', 'Lead generation', 'CRM', 'Landing pages', 'Pixel + CAPI', 'Automation', 'WhatsApp', 'Reels', 'Content strategy', 'SEO', 'Analytics', 'AI workflows'],
 
 // Brands (flip cards). Front = name & sector, back = what I did.
 BRANDS: [
-  { ini: 'AS', name: 'Akbar Study Abroad', sector: 'Education · study abroad', did: ['Meta Ads & lead generation', 'Lead Ops CRM built in-house', 'AI automation & WhatsApp follow-up'] },
-  { ini: 'TC', name: 'Akbar Training Center', sector: 'Aviation training · Bahrain', did: ['Meta lead campaigns', 'Social media', 'Branch landing pages'] },
-  { ini: 'AU', name: 'Akbar Umrah', sector: 'Pilgrimage travel', did: ['Meta & Google Ads', 'Lead generation', 'Seasonal campaigns'] },
-  { ini: 'AT', name: 'Akbar Travels', sector: 'Travel & tourism', did: ['Paid social', 'Offer creatives', 'Lead handling'] },
-  { ini: 'AA', name: 'Akbar Academy', sector: 'Aviation academy', did: ['Multi-country lead campaigns', 'Google Business profiles', 'WhatsApp follow-ups'] },
-  { ini: 'AF', name: 'Auroflair', sector: 'D2C · perfume', did: ['UGC creative testing', 'CBO campaign structure', 'Post-purchase email flow'] },
-  { ini: 'ST', name: 'Al Sabahat Tours', sector: 'Tours & travel', did: ['Group package campaigns', 'Creatives', 'Lead forms'] },
-  { ini: 'FZ', name: 'Flavourzy', sector: 'Food · D2C', did: ['Social media', 'Ad creatives', 'Online sales push'] },
-  { ini: 'AR', name: 'Allahrakha Catering', sector: 'Hospitality', did: ['Local lead generation', 'Event creatives', 'Enquiry handling'] },
-  { ini: 'SA', name: 'Scholar Academy', sector: 'Test prep', did: ['Admission campaigns', 'Landing pages', 'Lead follow-up'] },
+  { ini: 'AS', name: 'Akbar Study Abroad', color: '#E11D48', look: 'bold', site: 'akbarstudy.com', sector: 'Education · study abroad', did: ['Meta Ads & lead generation', 'Lead Ops CRM built in-house', 'AI automation & WhatsApp follow-up'] },
+  { ini: 'TC', name: 'Akbar Training Center', color: '#DC2626', look: 'caps', site: 'akbartrainingcenter.bh', sector: 'Aviation training · Bahrain', did: ['Meta lead campaigns', 'Social media', 'Branch landing pages'] },
+  { ini: 'AU', name: 'Akbar Umrah', color: '#059669', look: 'serif', site: '', sector: 'Pilgrimage travel', did: ['Meta & Google Ads', 'Lead generation', 'Seasonal campaigns'] },
+  { ini: 'AT', name: 'Akbar Travels', color: '#2563EB', look: 'bold', site: '', sector: 'Travel & tourism', did: ['Paid social', 'Offer creatives', 'Lead handling'] },
+  { ini: 'AA', name: 'Akbar Academy', color: '#0EA5E9', look: 'caps', site: 'akbaracademy.com', sector: 'Aviation academy', did: ['Multi-country lead campaigns', 'Google Business profiles', 'WhatsApp follow-ups'] },
+  { ini: 'AF', name: 'Auroflair', color: '#A855F7', look: 'serif', site: '', sector: 'D2C · perfume', did: ['UGC creative testing', 'CBO campaign structure', 'Post-purchase email flow'] },
+  { ini: 'ST', name: 'Al Sabahat Tours', color: '#D97706', look: 'caps', site: '', sector: 'Tours & travel', did: ['Group package campaigns', 'Creatives', 'Lead forms'] },
+  { ini: 'FZ', name: 'Flavourzy', color: '#EA580C', look: 'bold', site: '', sector: 'Food · D2C', did: ['Social media', 'Ad creatives', 'Online sales push'] },
+  { ini: 'AR', name: 'Allahrakha Catering', color: '#B45309', look: 'serif', site: '', sector: 'Hospitality', did: ['Local lead generation', 'Event creatives', 'Enquiry handling'] },
+  { ini: 'SA', name: 'Scholar Academy', color: '#4F46E5', look: 'mono', site: '', sector: 'Test prep', did: ['Admission campaigns', 'Landing pages', 'Lead follow-up'] },
 ],
 
 // "What I bring" — each line points to the section that proves it.
@@ -89,6 +92,13 @@ RESULTS: [
   { value: 'XX%', label: 'faster first contact' },
   { value: 'XX', label: 'hours saved a week' },
   { value: 'XX%', label: 'more leads followed up' },
+],
+// Shown instead of RESULTS while any value above still contains XX.
+RESULT_POINTS: [
+  'Every Meta lead lands in the CRM on its own — no spreadsheets',
+  'Each lead is routed to the right branch and counsellor',
+  'Follow-ups go out on WhatsApp automatically',
+  'Managers see every branch in one dashboard',
 ],
 
 LEADOPS: [

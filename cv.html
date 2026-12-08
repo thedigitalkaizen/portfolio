@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hanif Shaikh — CV</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-700.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif-400-italic.woff2) format("woff2");font-style:italic}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 10.5pt/1.5 "Inter Tight",system-ui,sans-serif;color:#10162B;background:#E8ECF5}
+.page{width:210mm;min-height:297mm;margin:0 auto;background:#fff;display:grid;grid-template-columns:68mm 1fr}
+aside{background:#0B1230;color:#E9EEF8;padding:13mm 8mm 10mm}
+main{padding:16mm 12mm 12mm}
+.photo{width:28mm;height:28mm;border-radius:50%;padding:1mm;background:linear-gradient(135deg,#3B82F6,#7C5CFF);margin-bottom:7mm}
+.photo img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 20%;background:#13245E}
+h1{font:700 22pt/1.05 "Inter Tight";letter-spacing:-.02em}
+h1 em{display:block;font:italic 400 24pt/1 "Instrument Serif",serif;color:#7FB2FF}
+.role{margin-top:3mm;color:#9AA6C2;font-size:10pt}
+aside h3{font-size:8pt;letter-spacing:.16em;text-transform:uppercase;color:#5AD8FF;margin:6mm 0 2.5mm}
+aside ul{list-style:none;display:grid;gap:1.8mm;font-size:9.5pt}
+aside a{color:#E9EEF8;text-decoration:none;word-break:break-all}
+aside small{display:block;color:#9AA6C2;font-size:8pt}
+.tags{display:flex;flex-wrap:wrap;gap:1.5mm}
+.tags span{padding:.6mm 2.2mm;border-radius:99px;background:rgba(127,178,255,.14);font-size:7.8pt}
+main h2{font-size:8.5pt;letter-spacing:.16em;text-transform:uppercase;color:#3B82F6;margin:0 0 3mm;padding-bottom:1.5mm;border-bottom:1px solid #DCE3F2}
+main section{margin-bottom:7mm}
+.sum{font-size:10.5pt;color:#2A3352}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-top:4mm}
+.stats div{background:#F1F5FD;border-radius:3mm;padding:3mm}
+.stats b{display:block;font:700 15pt/1 "Inter Tight";color:#1D3A8C}
+.stats span{font-size:8pt;color:#55607E}
+.job{margin-bottom:4mm}
+.job b{font-size:11pt}.job .at{color:#3B82F6;font-weight:600}
+.job p{color:#3A4466;font-size:9.8pt}
+.case{display:grid;grid-template-columns:1fr auto;gap:2mm 5mm;padding:3mm 0;border-bottom:1px dashed #DCE3F2}
+.case:last-child{border:0}
+.case b{font-size:10pt}.case p{grid-column:1;color:#3A4466;font-size:9.3pt}
+.case .r{grid-row:1/span 2;grid-column:2;display:flex;gap:3mm;align-items:center}
+.case .r span{text-align:center;font-size:7.5pt;color:#55607E}
+.case .r strong{display:block;font-size:12pt;color:#1D3A8C}
+.brands{color:#3A4466;font-size:9.8pt}
+.bar{position:fixed;right:16px;top:16px;display:flex;gap:8px}
+.bar a,.bar button{font:600 13px "Inter Tight";padding:10px 16px;border-radius:99px;border:0;background:#3B82F6;color:#fff;text-decoration:none;cursor:pointer}
+.bar a{background:#0B1230}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0}}
+@media screen and (max-width:700px){.page{width:auto;grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+@media print{.page{height:297mm;overflow:hidden}}
+#certs{grid-template-columns:1fr 1fr;gap:2mm 3mm;font-size:8.6pt}
+</style>
+</head>
+<body>
+<div class="bar"><a href="./">← Portfolio</a><button onclick="print()">Save as PDF</button></div>
+<div class="page">
+  <aside>
+    <div class="photo"><img src="media/me/hanif-cutout.png" alt="Hanif Shaikh"></div>
+    <h1>Hanif <em>Shaikh</em></h1>
+    <p class="role">Performance marketer &amp; growth systems builder · Mumbai</p>
+    <h3>Contact</h3>
+    <ul id="contact"></ul>
+    <h3>Skills</h3>
+    <div class="tags" id="skills"></div>
+    <h3>Certifications</h3>
+    <ul id="certs"></ul>
+  </aside>
+  <main>
+    <section>
+      <h2>Profile</h2>
+      <p class="sum">Six years of paid media across India and the Gulf, plus the rare part: I build the systems behind the ads — CRMs, dashboards and automations teams use every day. I generate qualified leads, lift conversions and scale profitably, then make sure no lead is wasted.</p>
+      <div class="stats" id="stats"></div>
+    </section>
+    <section>
+      <h2>Experience</h2>
+      <div class="job"><b>Growth Lead</b> · <span class="at">Akbar Study Abroad</span><p>Meta Ads, lead operations, CRM and automation across branches. Built the in-house Lead Ops CRM end to end: ad sync, tracked landing pages, branch routing, automated WhatsApp follow-up and manager dashboards.</p></div>
+      <div class="job"><b>Founder</b> · <span class="at">Own studio</span><p>Growth systems, websites and content for brands in India and the Gulf.</p></div>
+      <div class="job"><b>Performance marketer</b> · <span class="at">6+ years</span><p>Education, aviation, travel, D2C and hospitality.</p></div>
+    </section>
+    <section>
+      <h2>Selected results</h2>
+      <div id="cases"></div>
+    </section>
+    <section>
+      <h2>Brands</h2>
+      <p class="brands" id="brands"></p>
+    </section>
+  </main>
+</div>
+<script src="js/data.js?v=5"></script>
+<script>
+const D = window.SITE, C = D.CONTACT, $ = s => document.querySelector(s);
+$('#contact').innerHTML = [
+  [C.email, 'mailto:' + C.email], [C.phone, 'tel:' + C.phone.replace(/\s/g, '')],
+  ['linkedin.com/in/hanifshaikh268', C.linkedin], ['thedigitalkaizen.github.io/portfolio', 'https://thedigitalkaizen.github.io/portfolio/'],
+].map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('');
+$('#skills').innerHTML = D.TOOLGROUPS.flatMap(g => g[2]).map(t => `<span>${t}</span>`).join('');
+$('#certs').innerHTML = D.CERTS.map(([, n, s]) => `<li>${n}<small>${s}</small></li>`).join('');
+$('#stats').innerHTML = D.STATS.map(s => `<div><b>${s.value}</b><span>${s.label}</span></div>`).join('');
+$('#cases').innerHTML = D.CASES.map(c => `<div class="case"><b>${c.title}</b><p>${c.strategy}</p><div class="r">${c.results.map(([v, k]) => `<span><strong>${v}</strong>${k}</span>`).join('')}</div></div>`).join('');
+$('#brands').textContent = D.BRANDS.map(b => b.name).join(' · ');
+</script>
+</body>
+</html>
