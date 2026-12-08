@@ -266,6 +266,79 @@ form.addEventListener('submit', e => {
   else location.href = `mailto:${C.email}?subject=${encodeURIComponent('Portfolio enquiry — ' + f.get('need'))}&body=${encodeURIComponent(body)}`;
 });
 
+/* ---------- CURVED REEL WALL (hero) ---------- */
+(() => {
+  const wall = $('#wall'), ring = $('#wallRing'); if (!wall) return;
+  const extra = ['leadops-campaigns', 'punch', 'leadops-team-hub', 'fitgym', 'leadops-landing-pages', 'cricket', 'leadops-wa-templates', 'leadops-applications'];
+  const shots = D.VORTEX_SHOTS.concat(extra);
+  const items = [];
+  D.REELS.forEach(([f, t], i) => {
+    items.push({ html: `<img src="media/poster/${f}.jpg" alt="" draggable="false"><span>${t}</span>`, video: `media/reels/${f}.mp4`, title: t });
+    [shots[i * 2], shots[i * 2 + 1]].forEach(sh => sh && items.push({ html: `<img src="${S}${sh}.jpg" alt="" class="land" draggable="false">` }));
+  });
+  const wc = items.slice(0, 24).map(it => {
+    const c = el(it.video ? 'button' : 'div', 'wall-c' + (it.video ? ' is-reel' : ''), it.html);
+    if (it.video) { c.type = 'button'; c.dataset.video = it.video; c.dataset.title = it.title; c.setAttribute('aria-label', 'Play reel: ' + it.title); }
+    ring.append(c); return c;
+  });
+  const STEP = 360 / wc.length;
+  let rot = 0, vel = reduce ? 0 : -5, drag = null, moved = 0, live = true, last = performance.now();
+  const stage = $('#wallStage');
+  const geo = () => small() ? { R: 620, tilt: -10, d: 560 } : { R: 1000, tilt: -12, d: 800 };
+  const draw = () => {
+    const { R, tilt, d } = geo(); stage.style.perspective = d + 'px';
+    wc.forEach((c, i) => {
+      let a = ((i * STEP + rot) % 360 + 540) % 360 - 180; // -180..180, 0 = straight ahead
+      const vis = Math.abs(a) < 72;
+      c.style.opacity = vis ? Math.min(1, (72 - Math.abs(a)) / 14) : 0;
+      c.style.visibility = vis ? 'visible' : 'hidden';
+      c.style.transform = `translateY(${R * Math.sin(-tilt * Math.PI / 180) * .9}px) translateZ(${R * .5}px) rotateX(${tilt}deg) rotateY(${a}deg) translateZ(${-R}px)`;
+    });
+  };
+  const tick = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!drag) { rot += vel * dt; if (!reduce) vel += ((-5) - vel) * Math.min(1, dt * 1.5); }
+    draw();
+    if (live) requestAnimationFrame(tick);
+  };
+  new IntersectionObserver(([e]) => { const was = live; live = e.isIntersecting; if (live && !was) { last = performance.now(); requestAnimationFrame(tick); } }).observe(wall);
+  requestAnimationFrame(tick);
+  wall.addEventListener('pointerdown', e => { drag = { x: e.clientX, r: rot, t: performance.now() }; moved = 0; wall.classList.add('drag'); });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx));
+    const nr = drag.r + dx * .16, now = performance.now();
+    vel = (nr - rot) / Math.max(.016, (now - drag.t) / 1000) * .6; drag.t = now;
+    rot = nr; drag.x = e.clientX; drag.r = rot;
+  });
+  addEventListener('pointerup', () => { if (drag) { drag = null; wall.classList.remove('drag'); vel = Math.max(-120, Math.min(120, vel)); } });
+  wall.addEventListener('click', e => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); } }, true);
+  // silk: flowing lines behind the wall
+  const cv = $('#silk'); if (!cv) return;
+  const cx = cv.getContext('2d'); let W = 0, H = 0, silkOn = true, t0 = 0;
+  const size = () => { const d = Math.min(1.5, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
+  size(); addEventListener('resize', size);
+  const silk = t => {
+    cx.clearRect(0, 0, W, H);
+    const L = small() ? 26 : 44;
+    for (let i = 0; i < L; i++) {
+      const k = i / L, base = H * (.12 + k * .8);
+      const sheen = .5 + .5 * Math.sin(k * 7 - t * .6);
+      cx.strokeStyle = `rgba(${Math.round(47 + 70 * sheen)},${Math.round(107 + 40 * sheen)},255,${(.06 + .2 * sheen * sheen).toFixed(3)})`;
+      cx.lineWidth = 1 + sheen * .8;
+      cx.beginPath();
+      for (let x = -20; x <= W + 20; x += 18) {
+        const y = base + Math.sin(x * .0042 + t * .5 + k * 3.2) * 38 + Math.sin(x * .0011 - t * .25 + k * 5) * 60 * (1 - k * .4);
+        x < 0 ? cx.moveTo(x, y) : cx.lineTo(x, y);
+      }
+      cx.stroke();
+    }
+  };
+  const sl = now => { silk(reduce ? 0 : now / 1000); if (silkOn && !reduce) requestAnimationFrame(sl); };
+  new IntersectionObserver(([e]) => { const was = silkOn; silkOn = e.isIntersecting; if (silkOn && !was) requestAnimationFrame(sl); }).observe(cv);
+  requestAnimationFrame(sl);
+})();
+
 /* ---------- LIGHTBOX ---------- */
 const lb = $('#lightbox'), lbv = $('#lbVideo'), heroV = $('.hero-reel video');
 document.addEventListener('click', e => {
@@ -285,6 +358,7 @@ lb.addEventListener('cancel', e => { e.preventDefault(); closeLb(); });
 const layer = $('#agents'), hud = $('#hud');
 const arrow = c => `<svg width="18" height="20" viewBox="0 0 18 20"><path d="M1 1l15 7-6.5 2L7 18z" fill="${c}" stroke="#070A16" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 const agentCount = () => small() ? 6 : D.AGENTS.length;
+if ($('#agN')) $('#agN').textContent = D.AGENTS.length;
 $('#hudAvs').innerHTML = D.AGENTS.map(a => `<i style="background:${a.color}" title="${a.name}"></i>`).join('');
 let tasks = 0, paused = reduce;
 const agents = D.AGENTS.map((a, i) => {
@@ -292,13 +366,14 @@ const agents = D.AGENTS.map((a, i) => {
   layer.append(n);
   return { ...a, node: n, x: innerWidth * (.15 + .7 * Math.random()), y: innerHeight * (.2 + .6 * Math.random()), i, timer: 0 };
 });
-const TARGETS = 'h2, h3, .btn, .proj, .quote, .flip, .cs, .code, .chip, .tag, .facts div, .bring-list a, .sp';
+const TARGETS = '.wall-c, .vx-card, h2, h3, .btn, .proj, .quote, .flip, .cs, .code, .chip, .tag, .facts div, .bring-list a, .sp';
 const pickTarget = self => {
   // each agent takes its own element, away from where the other agents are
   const taken = new Set(agents.filter(o => o !== self && o.t).map(o => o.t));
   const others = agents.filter(o => o !== self && !o.node.classList.contains('off'));
   const vis = $$(TARGETS).filter(e => {
     if (taken.has(e)) return false;
+    if (e.classList.contains('wall-c') && !(+e.style.opacity > .9)) return false;
     const r = e.getBoundingClientRect();
     if (!(r.width > 0 && r.top > 70 && r.bottom < innerHeight - 70 && r.left >= 0 && r.right <= innerWidth)) return false;
     const cx = r.left + r.width / 2, cy = r.top + Math.min(r.height, 60) / 2;
@@ -376,7 +451,7 @@ const hi = el('div', 'hi', `
     <p class="hi-p" data-for="recruiter">Performance marketer with 6+ years in paid media and growth systems. Want the 1-minute tour?</p>
     <div class="hi-b"><button class="btn primary sm" type="button" data-hi="film">Watch the film</button><a class="btn ghost sm" href="#contact" data-hi="hire" data-for="client">Hire me</a><a class="btn ghost sm" href="${D.CONTACT.linkedin}" target="_blank" rel="noopener" data-for="recruiter">LinkedIn</a></div>
   </div>
-  <button class="hi-av" type="button" aria-label="Say hi"><img src="media/me/hanif-cutout.png" alt=""><span class="hi-on"></span></button>`);
+  <button class="hi-av" type="button" aria-label="Say hi"><img src="media/me/hanif-avatar.jpg" alt=""><span class="hi-on"></span></button>`);
 document.body.append(hi);
 const openHi = o => hi.classList.toggle('open', o);
 $('.hi-av', hi).onclick = () => openHi(!hi.classList.contains('open'));
