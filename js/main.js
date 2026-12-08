@@ -196,14 +196,21 @@ if (D.PROJECTS.length > WORK_FIRST) {
   $('button', more).onclick = showAllWork;
 }
 
-/* ---------- PROCESS AS CODE ---------- */
-const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-// one pass, so a later rule can't match inside the tags an earlier rule added
-const hl = s => esc(s).replace(/(#[^\n]*)|(✓[^\n]*)|('[^'\n]*'|"[^"\n]*")/g, (m, c, ok) => `<i class="${c ? 'c' : ok ? 'ok' : 's'}">${m}</i>`);
-$('#codeCards').innerHTML = D.PROCESS.map(([file, h, p, code], i) => `<article class="code reveal">
-  <div class="code-bar"><span></span><span></span><span></span><b class="mono">${file}</b></div>
-  <pre>${hl(code)}</pre>
-  <div class="code-foot"><span class="mono">STEP ${i + 1}</span><h3>${h}</h3><p>${p}</p></div>
+/* ---------- PROCESS: a roadmap of seven stops ---------- */
+const ICON = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  pen: '<path d="M4 20l4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M13.5 6.5l3 3"/>',
+  rocket: '<path d="M12 15l-3-3c1.5-5 5-8 10-8 0 5-3 8.5-8 10z"/><path d="M9 12H5l2-3h4M12 15v4l3-2v-4"/><path d="M6 18c-1 1-1.5 2-1.5 2s1 0 2-1"/>',
+  sliders: '<path d="M5 6h9M18 6h1M5 12h3M12 12h7M5 18h11M20 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  chart: '<path d="M4 20h16"/><path d="M7 16v-4M12 16V8M17 16v-7"/>',
+  trend: '<path d="M4 17l5.5-5.5 4 4L20 9"/><path d="M15 9h5v5"/>',
+};
+$('#codeCards').className = 'roadmap';
+$('#codeCards').innerHTML = D.PROCESS.map(([h, lead, gets, ic], i) => `<article class="stop reveal" style="--i:${i}">
+  <div class="stop-dot"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[ic] || ''}</svg><b>${String(i + 1).padStart(2, '0')}</b></div>
+  <h3>${h}</h3><p>${lead}</p>
+  <ul>${gets.map(g => `<li>${g}</li>`).join('')}</ul>
 </article>`).join('');
 
 /* ---------- TOOLKIT SPHERE ---------- */

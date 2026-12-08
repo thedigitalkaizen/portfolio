@@ -143,13 +143,13 @@ VORTEX_SHOTS: ['leadops-overview', 'site', 'calendar', 'leadops-meta-ads', 'fitc
 
 // Process — written as code, one file per step.
 PROCESS: [
-  ['01-research.md', 'Research', 'Audience, market and competitor deep-dive.', '# who buys, and why\naudience:  interview(5) + comments\nmarket:    competitors.adLibrary()\nfunnel:    find(dropOff)'],
-  ['02-strategy.yml', 'Strategy', 'Funnel, offer and channel plan.', 'offer:    one clear promise\nfunnel:   ad → page → CRM → call\nchannels: [meta, google, whatsapp]\nkpi:      cost_per_qualified_lead'],
-  ['03-content.txt', 'Content', 'Creative and copy production.', 'hooks    ×12   # test, don\'t guess\nreels    ×4\ncarousel ×2\nlanding  v1 → v3'],
-  ['04-launch.sh', 'Launch', 'Campaign build and go-live.', '$ pixel --capi --verify   ✓\n$ crm route --by=branch   ✓\n$ campaigns publish       ✓ live'],
-  ['05-optimize.js', 'Optimise', 'Test, iterate, improve.', 'if (creative.ctr < 0.8) pause(creative)\nif (adset.cpl < target) scale(adset, 1.2)\nretest(hooks.top(3))'],
-  ['06-report.csv', 'Report', 'Insights and clear reporting.', 'week, leads, cpl, roas\nW1,   ...,   ...,  ...\n# one page, every Monday\n# what changed + what next'],
-  ['07-scale.ts', 'Scale', 'Double down on what wins.', 'winners.forEach(w =>\n  budget.shift(w, "+20%"))\nmarkets.add("next-city")\nrepeat(process)'],
+  ['Research', 'Who buys, and why.', ['Customer interviews & comments', 'Competitor ad library', 'Funnel drop-off map'], 'search'],
+  ['Strategy', 'One offer, one funnel.', ['A clear promise', 'Ad → page → CRM → call', 'Cost per qualified lead as the goal'], 'compass'],
+  ['Content', "Test, don't guess.", ['12 hooks to test', 'Reels & carousels', 'Landing page v1 → v3'], 'pen'],
+  ['Launch', 'Tracked from day one.', ['Pixel + Conversions API checked', 'CRM routing live', 'Campaigns published'], 'rocket'],
+  ['Optimise', 'Cut losers, feed winners.', ['Pause weak creatives', 'Scale ad sets under target', 'Retest the top hooks'], 'sliders'],
+  ['Report', 'One page, every Monday.', ['Leads, CPL and ROAS', 'What changed', 'What happens next'], 'chart'],
+  ['Scale', 'Double down on what works.', ['Budget moves to winners', 'Next city or market', 'Repeat the loop'], 'trend'],
 ],
 
 // Toolkit sphere — groups light up their tools.
