@@ -154,33 +154,19 @@ const loop = () => {
 drawVortex(0);
 requestAnimationFrame(loop);
 
-/* ---------- SHOWREEL CHAPTERS ---------- */
-const sr = $('#srVideo'), chap = $('#chapters');
-D.CHAPTERS.forEach(([t, sub, at], i) => {
-  const end = (D.CHAPTERS[i + 1] || [0, 0, D.SR_END])[2];
-  const li = el('li', '', `<button type="button"><span class="mono no">${String(i + 1).padStart(2, '0')}</span><span><strong>${t}</strong><small>${sub}</small></span><span class="mono t">${fmt(at)} · ${end - at}s</span></button>`);
-  $('button', li).onclick = () => { sr.currentTime = at; sr.play().catch(() => {}); };
-  chap.append(li);
-});
-sr.addEventListener('timeupdate', () => {
-  const t = sr.currentTime;
-  $$('li', chap).forEach((li, i) => {
-    const a = D.CHAPTERS[i][2], b = (D.CHAPTERS[i + 1] || [0, 0, D.SR_END])[2], on = t >= a && t < b;
-    li.classList.toggle('on', on);
-    $('button', li).style.setProperty('--p', on ? ((t - a) / (b - a) * 100) + '%' : (t >= b ? '100%' : '0%'));
-  });
-});
-
 /* ---------- WORK GRID ---------- */
 const grid = $('#grid'), chips = $('#chips');
 const counts = D.PROJECTS.reduce((a, p) => (a[p.cat] = (a[p.cat] || 0) + 1, a), {});
 [['all', 'All', D.PROJECTS.length], ...Object.entries(D.CATS).map(([k, v]) => [k, v, counts[k] || 0])].forEach(([k, label, n], i) => {
   const b = el('button', 'chip', `${label}<b>${n}</b>`); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === 0); b.dataset.cat = k;
-  b.onclick = () => { $$('.chip').forEach(c => c.setAttribute('aria-selected', c === b)); $$('.proj').forEach(p => p.classList.toggle('hide', k !== 'all' && p.dataset.cat !== k)); };
+  b.onclick = () => { $$('.chip').forEach(c => c.setAttribute('aria-selected', c === b)); $$('.proj').forEach(p => p.classList.toggle('hide', k !== 'all' && p.dataset.cat !== k)); if (k !== 'all') showAllWork(); };
   chips.append(b);
 });
-D.PROJECTS.forEach(p => {
-  const card = el('article', 'proj reveal'); card.dataset.cat = p.cat;
+/* show the first 6 builds; the rest open with one button (keeps the page shorter) */
+const WORK_FIRST = 6;
+const showAllWork = () => { grid.classList.add('all'); const m = $('.work-more'); if (m) m.hidden = true; };
+D.PROJECTS.forEach((p, idx) => {
+  const card = el('article', 'proj reveal' + (idx >= WORK_FIRST ? ' more' : '')); card.dataset.cat = p.cat;
   const th = el('div', 'thumb' + (p.phone ? ' phoneish' : ''));
   if (p.chat) th.innerHTML = `<div class="chat"><i>Hi! Do you have seats for the Dubai trip in March?</i><i class="me">Yes — 6 seats left for 12 March. Want the itinerary and price?</i><i>Yes please</i><i class="me">Sent ✅ I've also booked a callback for 5 pm.</i></div>`;
   else if (p.poster) th.innerHTML = `<div class="scr" style="background-image:url(${p.poster});background-size:cover;background-position:center"></div>`;
@@ -195,10 +181,16 @@ D.PROJECTS.forEach(p => {
     <div class="proj-links">${p.url ? `<a href="${p.url}" target="_blank" rel="noopener">Open live ↗</a>` : ''}${p.video ? `<button type="button" data-video="${p.video}" data-title="${p.title}">Watch video ▶</button>` : ''}</div>`));
   grid.append(card);
 });
+if (D.PROJECTS.length > WORK_FIRST) {
+  const more = el('div', 'work-more', `<button class="btn ghost" type="button">Show all ${D.PROJECTS.length} builds ↓</button>`);
+  grid.after(more);
+  $('button', more).onclick = showAllWork;
+}
 
 /* ---------- PROCESS AS CODE ---------- */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const hl = s => esc(s).replace(/(#[^\n]*)/g, '<i class="c">$1</i>').replace(/(✓[^\n]*)/g, '<i class="ok">$1</i>').replace(/('[^']*'|"[^"]*")/g, '<i class="s">$1</i>');
+// one pass, so a later rule can't match inside the tags an earlier rule added
+const hl = s => esc(s).replace(/(#[^\n]*)|(✓[^\n]*)|('[^'\n]*'|"[^"\n]*")/g, (m, c, ok) => `<i class="${c ? 'c' : ok ? 'ok' : 's'}">${m}</i>`);
 $('#codeCards').innerHTML = D.PROCESS.map(([file, h, p, code], i) => `<article class="code reveal">
   <div class="code-bar"><span></span><span></span><span></span><b class="mono">${file}</b></div>
   <pre>${hl(code)}</pre>
@@ -238,6 +230,7 @@ sphere.addEventListener('pointerup', endDrag); sphere.addEventListener('pointerc
 
 /* ---------- TESTIMONIALS + FAQ ---------- */
 $('#quotes').innerHTML = D.TESTIMONIALS.map(t => `<figure class="quote reveal"><span class="qm" aria-hidden="true">“</span><blockquote>${t.quote}</blockquote><figcaption><span class="av" aria-hidden="true">${t.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span><span><strong>${t.name}</strong><small>${t.role}</small></span></figcaption></figure>`).join('');
+if (!D.TESTIMONIALS.length) { $('#quotes').remove(); $('#clients > .sec-head').remove(); }
 /* review wall: real reviews always; the 50 samples only on localhost or ?demo=reviews */
 const demoReviews = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]demo=reviews/.test(location.search);
 const wallItems = demoReviews ? D.TESTIMONIALS.concat(D.SAMPLE_REVIEWS || []) : [];
@@ -357,7 +350,7 @@ lb.addEventListener('cancel', e => { e.preventDefault(); closeLb(); });
 /* ---------- AI AGENTS ---------- */
 const layer = $('#agents'), hud = $('#hud');
 const arrow = c => `<svg width="18" height="20" viewBox="0 0 18 20"><path d="M1 1l15 7-6.5 2L7 18z" fill="${c}" stroke="#070A16" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
-const agentCount = () => small() ? 6 : D.AGENTS.length;
+const agentCount = () => small() ? 3 : 8;
 if ($('#agN')) $('#agN').textContent = D.AGENTS.length;
 $('#hudAvs').innerHTML = D.AGENTS.map(a => `<i style="background:${a.color}" title="${a.name}"></i>`).join('');
 let tasks = 0, paused = reduce;
@@ -366,7 +359,8 @@ const agents = D.AGENTS.map((a, i) => {
   layer.append(n);
   return { ...a, node: n, x: innerWidth * (.15 + .7 * Math.random()), y: innerHeight * (.2 + .6 * Math.random()), i, timer: 0 };
 });
-const TARGETS = '.rwall-c, .vx-card, h2, h3, .btn, .proj, .quote, .flip, .cs, .code, .chip, .tag, .facts div, .bring-list a, .sp';
+// visual cards only, never headings, buttons or body text, so agents don't cover what people read
+const TARGETS = '.rwall-c, .vx-card, .proj, .flip, .sp';
 const pickTarget = self => {
   // each agent takes its own element, away from where the other agents are
   const taken = new Set(agents.filter(o => o !== self && o.t).map(o => o.t));
@@ -410,7 +404,8 @@ const act = a => {
   a.node.classList.remove('off');
   const t = pickTarget(a);
   a.t = t;
-  if (!t && Math.random() < .6) { a.node.classList.add('off'); a.timer = setTimeout(() => act(a), 1200 + Math.random() * 1500); return; }
+  if (!t) {  // nothing visual on screen: rest instead of floating over text
+    a.node.classList.add('off'); a.timer = setTimeout(() => act(a), 1200 + Math.random() * 1500); return; }
   if (t) {
     const r = t.getBoundingClientRect();
     a.x = clamp(r.left + r.width * (.2 + Math.random() * .6), 10, innerWidth - 160);
@@ -433,8 +428,11 @@ const act = a => {
   }, 1500);
 };
 agents.forEach((a, k) => { place(a); a.timer = setTimeout(() => act(a), 600 + k * 450); });
+/* agents stay put on screen while the page moves, so they'd end up over text: fade them out while scrolling */
+let scrollQuiet = 0;
+addEventListener('scroll', () => { layer.classList.add('scrolling'); clearTimeout(scrollQuiet); scrollQuiet = setTimeout(() => { layer.classList.remove('scrolling'); boxes.forEach(b => b.remove()); boxes.clear(); agents.forEach(a => { clearTimeout(a.timer); a.node.classList.remove('busy'); a.timer = setTimeout(() => act(a), 200 + a.i * 120); }); }, 450); }, { passive: true });
 const pauseBtn = $('#hudPause');
-const setPaused = p => { paused = p; hud.classList.toggle('paused', p); pauseBtn.textContent = p ? 'Resume' : 'Pause'; layer.classList.toggle('hidden', p); $('#hudCount').textContent = p ? 0 : agentCount(); };
+const setPaused = p => { paused = p; hud.classList.toggle('paused', p); pauseBtn.textContent = p ? 'Resume' : 'Pause'; pauseBtn.setAttribute('aria-pressed', p); layer.classList.toggle('hidden', p); $('#hudCount').textContent = p ? 0 : agentCount(); };
 pauseBtn.onclick = () => setPaused(!paused);
 setPaused(paused);
 /* Recruiter mode: agents off by default (they can still press Resume) */
@@ -455,11 +453,16 @@ const hi = el('div', 'hi', `
 document.body.append(hi);
 const openHi = o => hi.classList.toggle('open', o);
 $('.hi-av', hi).onclick = () => openHi(!hi.classList.contains('open'));
-$('.hi-x', hi).onclick = () => { openHi(false); try { sessionStorage.setItem('hs-hi', '1'); } catch (e) {} };
+$('.hi-x', hi).onclick = () => openHi(false);
 $('[data-hi=film]', hi).onclick = () => { openHi(false); $('.hero-reel').click(); };
 $$('a', hi).forEach(x => x.addEventListener('click', () => openHi(false)));
-let hiSeen = null; try { hiSeen = sessionStorage.getItem('hs-hi'); } catch (e) {}
-if (!hiSeen) setTimeout(() => openHi(true), 3500);
+// greet once per visitor, desktop only, and close on its own; the avatar stays as a quiet button
+let hiSeen = null; try { hiSeen = localStorage.getItem('hs-hi'); } catch (e) {}
+if (!hiSeen && !small()) setTimeout(() => {
+  openHi(true); try { localStorage.setItem('hs-hi', '1'); } catch (e) {}
+  const auto = setTimeout(() => openHi(false), 9000);
+  hi.addEventListener('pointerenter', () => clearTimeout(auto), { once: true });
+}, 4000);
 addEventListener('resize', () => { if (!paused) $('#hudCount').textContent = agentCount(); });
 
 /* ---------- ANALYTICS (off until IDs are set in data.js) ---------- */
@@ -492,4 +495,15 @@ $('#ctForm').addEventListener('submit', () => track('generate_lead', { method: v
 /* ---------- REVEAL ---------- */
 const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: .1 });
 $$('.reveal').forEach(r => rio.observe(r));
+/* ---------- MOBILE MENU ---------- */
+(() => {
+  const btn = $('#menuBtn'), nav = $('.nav');
+  if (!btn) return;
+  const set = open => { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
+  btn.addEventListener('click', e => { e.stopPropagation(); set(!nav.classList.contains('open')); });
+  $$('#navMenu a').forEach(a => a.addEventListener('click', () => set(false)));
+  document.addEventListener('click', e => { if (!nav.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
+})();
+
 })();

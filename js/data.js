@@ -111,7 +111,7 @@ LEADOPS: [
 
 CATS: { systems: 'Systems & CRM', apps: 'Apps', web: 'Websites', content: 'Content & video' },
 PROJECTS: [
-  { cat: 'systems', title: 'Lead Ops', for: 'Akbar Study Abroad · in-house', text: 'The CRM the study-abroad team runs on — from the Meta ad to the visa.', points: ['Meta Ads synced in every hour', 'Leads auto-assigned to the right branch', 'Applications, deadlines and a student app'], tags: ['Apps Script', 'Meta Marketing API', 'Pixel + CAPI', 'WhatsApp'], img: S + 'leadops-overview.jpg', video: 'media/leadops.mp4', badge: 'Private · figures blurred' },
+  { cat: 'systems', title: 'Lead Ops', for: 'Akbar Study Abroad · in-house', text: 'The CRM the study-abroad team runs on — from the Meta ad to the visa.', points: ['Meta Ads synced in every hour', 'Leads auto-assigned to the right branch', 'Applications, deadlines and a student app'], tags: ['Apps Script', 'Meta Marketing API', 'Pixel + CAPI', 'WhatsApp'], img: S + 'leadops-overview.jpg', video: 'media/leadops-demo.mp4', badge: 'Private · figures blurred' },
   { cat: 'web', title: 'Agency website', for: 'Own studio', text: 'A fast static site with its own build system, made to turn ad clicks into calls.', points: ['Industry landing pages for ads', 'Book-a-call with an email code', 'Requests drop straight into the CRM'], tags: ['HTML/CSS/JS', 'Node build', 'GitHub Actions', 'Schema'], img: S + 'site.jpg', tall: true, url: 'https://thedigitalkaizen.github.io/Kaizen/' },
   { cat: 'systems', title: 'Agency CRM', for: 'Own studio', text: 'A sales pipeline on Google Sheets — free to host, with logins for the team.', points: ['Owner and team logins', 'One-click booking-link emails', 'Lead API for every web form'], tags: ['Apps Script', 'Google Sheets', 'GitHub Pages'], img: S + 'crm.jpg', url: 'https://thedigitalkaizen.github.io/crm/' },
   { cat: 'systems', title: 'Content calendar', for: 'Own studio', text: 'A year of posts on one screen; every tick syncs to a Google Sheet.', points: ['Month, year and search views', '3-a-week rhythm built in', 'Add content from the page'], tags: ['JavaScript', 'Apps Script', 'Google Sheets'], img: S + 'calendar.jpg', tall: true, url: 'https://thedigitalkaizen.github.io/content-calendar/' },
@@ -123,7 +123,7 @@ PROJECTS: [
   { cat: 'apps', title: 'Punch 2027', for: 'Personal tool', text: 'One-tap punch in and out that writes straight to my attendance sheet.', points: ['PIN-protected', 'Syncs to Google Sheets', 'A year-in-review screen'], tags: ['PWA', 'Apps Script'], img: S + 'punch.jpg', phone: true, url: 'https://hanif-243.github.io/Attendance/' },
   { cat: 'web', title: 'Konkan bus redesign', for: 'Concept · travel', text: 'A booking-first homepage concept for a Mumbai–Konkan bus operator.', points: ['Search card up front', 'Coach types and routes', 'Seasonal offers banner'], tags: ['HTML/CSS', 'UX', 'Concept'], img: S + 'kokanbus.jpg', tall: true, url: 'https://thedigitalkaizen.github.io/Kokanbus/', badge: 'Concept' },
   { cat: 'content', title: 'Faceless Reels pipeline', for: 'Own studio', text: 'Write the beats in one file; voiceover, motion and render come out the other end.', points: ['AI voiceover with timing', 'Motion graphics from HTML', 'Covers made from the hook'], tags: ['HyperFrames', 'Python', 'TTS', 'FFmpeg'], poster: 'media/poster/launch.jpg', video: 'media/launch.mp4' },
-  { cat: 'content', title: 'Portfolio film', for: 'Personal', text: 'A two-minute film built from blurred CRM screens and an original score.', points: ['Private data blurred', 'Original synthesised music', 'Cut for Reels and LinkedIn'], tags: ['HyperFrames', 'GSAP', 'FFmpeg'], poster: 'media/poster/showreel.jpg', video: 'media/showreel.mp4' },
+  { cat: 'content', title: 'Lead Ops walkthrough', for: 'Personal', text: 'A one-minute walkthrough cut from rebuilt demo dashboards, with every figure and name blurred.', points: ['Demo data only', 'Eight screens, one story', 'Cut with FFmpeg'], tags: ['HTML', 'Headless Chrome', 'FFmpeg'], poster: 'media/poster/leadops-demo.jpg', video: 'media/leadops-demo.mp4' },
 ],
 
 REELS: [
@@ -135,12 +135,6 @@ REELS: [
 ],
 VORTEX_SHOTS: ['leadops-overview', 'site', 'calendar', 'leadops-meta-ads', 'fitcoach-site', 'socialpilot', 'kokanbus', 'crm', 'leadops-automation'],
 
-CHAPTERS: [
-  ['Hook', 'Ideas vs. execution', 0], ['Identity', 'Who I am', 8], ['Showreel', 'Real screens', 18],
-  ['Strategy', 'How I think', 35], ['Capabilities', 'What I build', 50], ['Case study', 'Lead Ops', 68],
-  ['Signature', 'Worth remembering', 85], ['Outro', "Let's talk", 102],
-],
-SR_END: 120,
 
 // Process — written as code, one file per step.
 PROCESS: [
@@ -167,7 +161,12 @@ CERTS: [
   ['Cr', 'Coursera', 'Digital Marketing'], ['in', 'LinkedIn Learning', 'Content Strategy'], ['GA', 'Google Analytics', 'GA4 Certified'],
 ],
 
-TESTIMONIALS: [
+// Only real, approved reviews go here. Each needs the person's OK to be shown with their name.
+TESTIMONIALS: [],
+
+// UNVERIFIED: came with the first site template; no record that these people wrote them.
+// Not shown anywhere. Move one into TESTIMONIALS only after that person confirms it.
+UNVERIFIED_TESTIMONIALS: [
   { quote: 'Hanif transformed our paid spend into a real growth engine. ROAS nearly doubled in one quarter and reporting was finally something I could trust.', name: 'Amaan Shaikh', role: 'Founder, Auroflair' },
   { quote: 'One of the sharpest performance marketers I’ve worked with. He thinks in funnels and numbers, not vanity metrics — and it shows in the pipeline.', name: 'Haris Rahim', role: 'Head of Growth, Akbar Study Abroad' },
   { quote: 'Creative that actually converts. Our cost per lead dropped by half while volume went up. Genuinely a partner, not just a freelancer.', name: 'Sara Khan', role: 'Marketing Lead' },
