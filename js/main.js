@@ -268,7 +268,7 @@ form.addEventListener('submit', e => {
 
 /* ---------- CURVED REEL WALL (hero) ---------- */
 (() => {
-  const wall = $('#wall'), ring = $('#wallRing'); if (!wall) return;
+  const wall = $('#rwall'), ring = $('#rwallRing'); if (!wall) return;
   const extra = ['leadops-campaigns', 'punch', 'leadops-team-hub', 'fitgym', 'leadops-landing-pages', 'cricket', 'leadops-wa-templates', 'leadops-applications'];
   const shots = D.VORTEX_SHOTS.concat(extra);
   const items = [];
@@ -277,13 +277,13 @@ form.addEventListener('submit', e => {
     [shots[i * 2], shots[i * 2 + 1]].forEach(sh => sh && items.push({ html: `<img src="${S}${sh}.jpg" alt="" class="land" draggable="false">` }));
   });
   const wc = items.slice(0, 24).map(it => {
-    const c = el(it.video ? 'button' : 'div', 'wall-c' + (it.video ? ' is-reel' : ''), it.html);
+    const c = el(it.video ? 'button' : 'div', 'rwall-c' + (it.video ? ' is-reel' : ''), it.html);
     if (it.video) { c.type = 'button'; c.dataset.video = it.video; c.dataset.title = it.title; c.setAttribute('aria-label', 'Play reel: ' + it.title); }
     ring.append(c); return c;
   });
   const STEP = 360 / wc.length;
   let rot = 0, vel = reduce ? 0 : -5, drag = null, moved = 0, live = true, last = performance.now();
-  const stage = $('#wallStage');
+  const stage = $('#rwallStage');
   const geo = () => small() ? { R: 620, tilt: -10, d: 560 } : { R: 1000, tilt: -12, d: 800 };
   const draw = () => {
     const { R, tilt, d } = geo(); stage.style.perspective = d + 'px';
@@ -366,14 +366,14 @@ const agents = D.AGENTS.map((a, i) => {
   layer.append(n);
   return { ...a, node: n, x: innerWidth * (.15 + .7 * Math.random()), y: innerHeight * (.2 + .6 * Math.random()), i, timer: 0 };
 });
-const TARGETS = '.wall-c, .vx-card, h2, h3, .btn, .proj, .quote, .flip, .cs, .code, .chip, .tag, .facts div, .bring-list a, .sp';
+const TARGETS = '.rwall-c, .vx-card, h2, h3, .btn, .proj, .quote, .flip, .cs, .code, .chip, .tag, .facts div, .bring-list a, .sp';
 const pickTarget = self => {
   // each agent takes its own element, away from where the other agents are
   const taken = new Set(agents.filter(o => o !== self && o.t).map(o => o.t));
   const others = agents.filter(o => o !== self && !o.node.classList.contains('off'));
   const vis = $$(TARGETS).filter(e => {
     if (taken.has(e)) return false;
-    if (e.classList.contains('wall-c') && !(+e.style.opacity > .9)) return false;
+    if (e.classList.contains('rwall-c') && !(+e.style.opacity > .9)) return false;
     const r = e.getBoundingClientRect();
     if (!(r.width > 0 && r.top > 70 && r.bottom < innerHeight - 70 && r.left >= 0 && r.right <= innerWidth)) return false;
     const cx = r.left + r.width / 2, cy = r.top + Math.min(r.height, 60) / 2;
