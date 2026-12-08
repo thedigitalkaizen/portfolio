@@ -233,6 +233,17 @@ sphere.addEventListener('pointerup', endDrag); sphere.addEventListener('pointerc
 
 /* ---------- TESTIMONIALS + FAQ ---------- */
 $('#quotes').innerHTML = D.TESTIMONIALS.map(t => `<figure class="quote reveal"><span class="qm" aria-hidden="true">“</span><blockquote>${t.quote}</blockquote><figcaption><span class="av" aria-hidden="true">${t.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span><span><strong>${t.name}</strong><small>${t.role}</small></span></figcaption></figure>`).join('');
+/* review wall: real reviews always; the 50 samples only on localhost or ?demo=reviews */
+const demoReviews = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]demo=reviews/.test(location.search);
+const wallItems = demoReviews ? D.TESTIMONIALS.concat(D.SAMPLE_REVIEWS || []) : [];
+if (wallItems.length > 6) {
+  const card = t => `<figure class="wq"><div class="stars" aria-hidden="true">★★★★★</div><blockquote>${t.quote}</blockquote><figcaption><span class="av">${t.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span><span><strong>${t.name}</strong><small>${t.role}</small></span></figcaption></figure>`;
+  const rows = $$('#wall .wall-track');
+  rows.forEach((r, k) => { const part = wallItems.filter((_, i) => i % rows.length === k).map(card).join(''); r.innerHTML = part + part; });
+  $('#wall').hidden = false;
+  $('#wallNote').textContent = `${wallItems.length} reviews · preview with sample placeholders (only visible locally)`;
+}
+$('#reviewWa').href = `https://wa.me/${D.CONTACT.wa}?text=${encodeURIComponent('Hi Hanif, here is my review of working with you:\n\n')}`;
 $('#faqList').innerHTML = D.FAQ.map(([q, a], i) => `<details class="reveal"${i ? '' : ' open'}><summary>${q}<i aria-hidden="true">+</i></summary><p>${a}</p></details>`).join('');
 
 /* ---------- CONTACT ---------- */
@@ -267,8 +278,8 @@ lb.addEventListener('cancel', e => { e.preventDefault(); closeLb(); });
 
 /* ---------- AI AGENTS ---------- */
 const layer = $('#agents'), hud = $('#hud');
-const arrow = c => `<svg width="18" height="20" viewBox="0 0 18 20"><path d="M1 1l15 7-6.5 2L7 18z" fill="${c}" stroke="#FFFDF8" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
-const agentCount = () => small() ? 3 : D.AGENTS.length;
+const arrow = c => `<svg width="18" height="20" viewBox="0 0 18 20"><path d="M1 1l15 7-6.5 2L7 18z" fill="${c}" stroke="#070A16" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const agentCount = () => small() ? 6 : D.AGENTS.length;
 $('#hudAvs').innerHTML = D.AGENTS.map(a => `<i style="background:${a.color}" title="${a.name}"></i>`).join('');
 let tasks = 0, paused = reduce;
 const agents = D.AGENTS.map((a, i) => {
