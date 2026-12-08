@@ -1,0 +1,325 @@
+/* Hanif Shaikh — portfolio behaviour. Content lives in js/data.js. */
+(() => {
+const D = window.SITE;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = () => innerWidth < 900;
+const S = 'media/shots/';
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+/* ---------- NAV, MODE, CLOCK ---------- */
+const nav = $('.nav');
+const onNav = () => nav.classList.toggle('solid', scrollY > 40);
+addEventListener('scroll', onNav, { passive: true }); onNav();
+const setMode = m => { document.body.dataset.mode = m; $$('.mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === m)); try { localStorage.setItem('hs-mode', m); } catch (e) {} };
+$$('.mode button').forEach(b => b.onclick = () => setMode(b.dataset.set));
+let saved = null; try { saved = localStorage.getItem('hs-mode'); } catch (e) {}
+setMode(new URLSearchParams(location.search).get('for') || saved || 'client');
+const clock = $('#clock');
+const tick = () => { clock.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date()); };
+tick(); setInterval(tick, 20000);
+$('#yr').textContent = new Date().getFullYear();
+
+/* ---------- STATS + TICKER ---------- */
+$('#facts').insertAdjacentHTML('afterbegin', D.STATS.map(s => `<div><dd data-val="${s.value}">${s.value || '—'}</dd><dt>${s.label}</dt></div>`).join(''));
+$('#ticker').innerHTML = [...D.TICKER, ...D.TICKER].map(t => `<span>${t}</span><span class="s">✦</span>`).join('');
+
+/* ---------- ABOUT: certs ---------- */
+$('#certs').innerHTML = D.CERTS.map(([i, n, s]) => `<li><span class="ci">${i}</span><span><strong>${n}</strong><small>${s}</small></span></li>`).join('');
+
+/* ---------- BRANDS: flip cards ---------- */
+$('#flips').innerHTML = D.BRANDS.map(b => `<button class="flip reveal" type="button" aria-label="${b.name}: ${b.did.join(', ')}"><span class="flip-in">
+  <span class="face front"><span class="ini">${b.ini}</span><strong>${b.name}</strong><small class="mono">${b.sector}</small></span>
+  <span class="face back"><small class="mono">WHAT I DID</small><ul>${b.did.map(d => `<li>${d}</li>`).join('')}</ul><strong>${b.name}</strong></span>
+</span></button>`).join('');
+$$('.flip').forEach(f => f.onclick = () => f.classList.toggle('on'));
+
+/* ---------- WHAT I BRING ---------- */
+$('#bringList').innerHTML = D.BRING.map(([h, p, href, cta], i) => `<li class="reveal"><a href="${href}"><span class="mono n">0${i + 1}</span><span class="bt"><strong>${h}</strong><small>${p}</small></span><span class="go">${cta} ↘</span></a></li>`).join('');
+
+/* ---------- CASE STUDIES ---------- */
+$('#caseList').innerHTML = D.CASES.map((c, i) => `<article class="cs reveal">
+  <div class="cs-head"><span class="mono">${String(i + 1).padStart(2, '0')} · ${c.tag}</span><h3>${c.title}</h3></div>
+  <div class="cs-body">
+    <div><p class="mono">CHALLENGE</p><p>${c.challenge}</p></div>
+    <div><p class="mono">STRATEGY</p><p>${c.strategy}</p></div>
+    <div><p class="mono">EXECUTION</p><p>${c.execution}</p></div>
+  </div>
+  <ul class="cs-res">${c.results.map(([v, k]) => `<li><b data-val="${v}">${v}</b><span>${k}</span></li>`).join('')}</ul>
+</article>`).join('');
+
+/* ---------- LEAD OPS ---------- */
+$('#results').innerHTML = D.RESULTS.map(r => `<li><b data-val="${r.value}">${r.value || '—'}</b>${r.label}</li>`).join('');
+const steps = $('#caseSteps'), shots = $('#caseShots');
+D.LEADOPS.forEach(([h, p, img], i) => {
+  steps.append(el('li', i ? '' : 'on', `<span class="mono n">0${i + 1} / 0${D.LEADOPS.length}</span><h3>${h}</h3><p>${p}</p><img src="${S}${img}.jpg" alt="${h} — Lead Ops screen, figures blurred" loading="lazy">`));
+  const im = el('img', i ? '' : 'on'); im.src = S + img + '.jpg'; im.alt = h; im.loading = 'lazy'; shots.append(im);
+});
+const caseIO = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const i = [...steps.children].indexOf(e.target);
+  $$('li', steps).forEach((l, j) => l.classList.toggle('on', j === i));
+  $$('img', shots).forEach((m, j) => m.classList.toggle('on', j === i));
+}), { rootMargin: '-45% 0px -45% 0px' });
+[...steps.children].forEach(l => caseIO.observe(l));
+
+/* ---------- COUNT-UPS (any [data-val] with a number in it) ---------- */
+$$('[data-val]').forEach(dd => {
+  const raw = dd.dataset.val; const m = raw && raw.match(/^(\D*)([\d,.]+)(.*)$/);
+  if (!m || reduce) return;
+  const [, pre, num, post] = m, to = parseFloat(num.replace(/,/g, '')), dec = (num.split('.')[1] || '').length, commas = num.includes(',');
+  const show = v => pre + (commas ? Math.round(v).toLocaleString('en-IN') : v.toFixed(dec)) + post;
+  dd.textContent = show(0);
+  let t0;
+  const step = now => { const k = clamp((now - t0) / 1500); dd.textContent = k < 1 ? show(to * (1 - Math.pow(1 - k, 3))) : raw; if (k < 1) requestAnimationFrame(step); };
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { t0 = performance.now(); requestAnimationFrame(step); o.disconnect(); } }, { threshold: .4 }).observe(dd);
+});
+
+/* ---------- SCROLL FILM ---------- */
+const film = $('#film'), fv = $('#filmVideo'), scenes = $$('.scene'), bar = $('#filmBar'), sceneNo = $('#sceneNo');
+let shown = 0, seeking = false, curScene = 0;
+fv.addEventListener('seeked', () => { seeking = false; });
+const sectionProgress = sec => { const r = sec.getBoundingClientRect(); return clamp(-r.top / (sec.offsetHeight - innerHeight)); };
+
+/* ---------- VORTEX → RING → ARCH ---------- */
+const world = $('#vxWorld'), vx = $('#reels'), vxPct = $('#vxPct');
+const vxItems = [];
+D.REELS.forEach(([f, t], i) => {
+  vxItems.push({ html: `<img src="media/poster/${f}.jpg" alt="" loading="lazy"><span class="vx-cap">${t}</span><span class="vx-play">▶</span>`, video: `media/reels/${f}.mp4`, title: t });
+  const shot = D.VORTEX_SHOTS[i];
+  if (shot) vxItems.push({ html: `<img src="${S}${shot}.jpg" alt="" loading="lazy" class="land">` });
+});
+const cards = vxItems.map(it => {
+  const c = el(it.video ? 'button' : 'div', 'vx-card' + (it.video ? ' is-reel' : ''), it.html);
+  if (it.video) { c.type = 'button'; c.dataset.video = it.video; c.dataset.title = it.title; c.setAttribute('aria-label', 'Play reel: ' + it.title); }
+  world.append(c); return c;
+});
+const N = cards.length;
+const layouts = (i, p) => {
+  const sm = small(), k = sm ? .62 : 1;
+  const spin = p * 140;
+  // vortex: a spiral that pulls inward
+  const va = i * 0.62 + spin * Math.PI / 180, vr = (70 + i * 16) * k;
+  const vortex = { x: Math.cos(va) * vr, y: Math.sin(va) * vr * .55, z: -i * 22, ry: 0, rz: va * 57.3 + 90, s: .55 + i * .02 };
+  // ring: cards stand around a 3D circle
+  const ra = (i / N) * 360 + spin, R = 430 * k;
+  const ring = { x: Math.sin(ra * Math.PI / 180) * R, y: 0, z: Math.cos(ra * Math.PI / 180) * R - R, ry: ra, rz: 0, s: .8 };
+  // arch: a flat rainbow facing the viewer
+  const aa = Math.PI - (i / (N - 1)) * Math.PI, AX = 520 * k, AY = 300 * k;
+  const arch = { x: Math.cos(aa) * AX, y: -Math.sin(aa) * AY + AY * .45, z: 0, ry: 0, rz: (aa - Math.PI / 2) * -57.3, s: .62 };
+  return { vortex, ring, arch };
+};
+const mix = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t), ry: lerp(a.ry, b.ry, t), rz: lerp(a.rz, b.rz, t), s: lerp(a.s, b.s, t) });
+let vxShown = 0;
+const drawVortex = p => {
+  vxShown += (p - vxShown) * .12;
+  const q = vxShown;
+  const stage = q < .42 ? 0 : q < .78 ? 1 : 2;
+  $$('.vx-stages span').forEach(s => s.classList.toggle('on', +s.dataset.s === stage));
+  vxPct.textContent = String(Math.round(q * 100)).padStart(3, '0');
+  cards.forEach((c, i) => {
+    const L = layouts(i, q);
+    const t = q < .5 ? mix(L.vortex, L.ring, ease(clamp(q / .5))) : mix(L.ring, L.arch, ease(clamp((q - .5) / .4)));
+    c.style.transform = `translate3d(${t.x}px,${t.y}px,${t.z}px) rotateY(${t.ry}deg) rotateZ(${t.rz}deg) scale(${t.s})`;
+    c.style.zIndex = Math.round(1000 + t.z);
+  });
+};
+
+/* one animation loop for the scroll-driven pieces */
+const loop = () => {
+  // film
+  const fp = sectionProgress(film);
+  bar.style.width = (fp * 100).toFixed(1) + '%';
+  const s = Math.min(scenes.length - 1, Math.floor(fp * scenes.length));
+  if (s !== curScene) { scenes[curScene].classList.remove('on'); scenes[s].classList.add('on'); curScene = s; sceneNo.textContent = String(s + 1).padStart(2, '0'); }
+  if (fv.duration) {
+    shown += (0.4 + fp * (fv.duration - .45) - shown) * .18;
+    if (!seeking && Math.abs(fv.currentTime - shown) > .03) { seeking = true; fv.currentTime = shown; }
+  }
+  // vortex (only while near the viewport)
+  const vr = vx.getBoundingClientRect();
+  if (vr.top < innerHeight && vr.bottom > 0) drawVortex(sectionProgress(vx));
+  requestAnimationFrame(loop);
+};
+drawVortex(0);
+requestAnimationFrame(loop);
+
+/* ---------- SHOWREEL CHAPTERS ---------- */
+const sr = $('#srVideo'), chap = $('#chapters');
+D.CHAPTERS.forEach(([t, sub, at], i) => {
+  const end = (D.CHAPTERS[i + 1] || [0, 0, D.SR_END])[2];
+  const li = el('li', '', `<button type="button"><span class="mono no">${String(i + 1).padStart(2, '0')}</span><span><strong>${t}</strong><small>${sub}</small></span><span class="mono t">${fmt(at)} · ${end - at}s</span></button>`);
+  $('button', li).onclick = () => { sr.currentTime = at; sr.play().catch(() => {}); };
+  chap.append(li);
+});
+sr.addEventListener('timeupdate', () => {
+  const t = sr.currentTime;
+  $$('li', chap).forEach((li, i) => {
+    const a = D.CHAPTERS[i][2], b = (D.CHAPTERS[i + 1] || [0, 0, D.SR_END])[2], on = t >= a && t < b;
+    li.classList.toggle('on', on);
+    $('button', li).style.setProperty('--p', on ? ((t - a) / (b - a) * 100) + '%' : (t >= b ? '100%' : '0%'));
+  });
+});
+
+/* ---------- WORK GRID ---------- */
+const grid = $('#grid'), chips = $('#chips');
+const counts = D.PROJECTS.reduce((a, p) => (a[p.cat] = (a[p.cat] || 0) + 1, a), {});
+[['all', 'All', D.PROJECTS.length], ...Object.entries(D.CATS).map(([k, v]) => [k, v, counts[k] || 0])].forEach(([k, label, n], i) => {
+  const b = el('button', 'chip', `${label}<b>${n}</b>`); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === 0); b.dataset.cat = k;
+  b.onclick = () => { $$('.chip').forEach(c => c.setAttribute('aria-selected', c === b)); $$('.proj').forEach(p => p.classList.toggle('hide', k !== 'all' && p.dataset.cat !== k)); };
+  chips.append(b);
+});
+D.PROJECTS.forEach(p => {
+  const card = el('article', 'proj reveal'); card.dataset.cat = p.cat;
+  const th = el('div', 'thumb' + (p.phone ? ' phoneish' : ''));
+  if (p.chat) th.innerHTML = `<div class="chat"><i>Hi! Do you have seats for the Dubai trip in March?</i><i class="me">Yes — 6 seats left for 12 March. Want the itinerary and price?</i><i>Yes please</i><i class="me">Sent ✅ I've also booked a callback for 5 pm.</i></div>`;
+  else if (p.poster) th.innerHTML = `<div class="scr" style="background-image:url(${p.poster});background-size:cover;background-position:center"></div>`;
+  else th.innerHTML = `<div class="scr${p.tall ? ' tall' : ''}" style="background-image:url(${p.img})${p.phone ? ';background-size:cover' : ''}"></div>`;
+  const badge = p.badge || (p.url ? 'Live' : '');
+  if (badge) th.insertAdjacentHTML('beforeend', `<span class="badge mono${p.url && !p.badge ? ' live' : ''}">${badge}</span>`);
+  if (p.video) th.insertAdjacentHTML('beforeend', `<button class="play" type="button" data-video="${p.video}" data-title="${p.title}">▶ Watch</button>`);
+  card.append(th);
+  card.append(el('div', 'proj-body', `<span class="mono for">${D.CATS[p.cat]} · ${p.for}</span><h3>${p.title}</h3><p>${p.text}</p>
+    <ul>${p.points.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
+    <div class="proj-links">${p.url ? `<a href="${p.url}" target="_blank" rel="noopener">Open live ↗</a>` : ''}${p.video ? `<button type="button" data-video="${p.video}" data-title="${p.title}">Watch video ▶</button>` : ''}</div>`));
+  grid.append(card);
+});
+
+/* ---------- PROCESS AS CODE ---------- */
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const hl = s => esc(s).replace(/(#[^\n]*)/g, '<i class="c">$1</i>').replace(/(✓[^\n]*)/g, '<i class="ok">$1</i>').replace(/('[^']*'|"[^"]*")/g, '<i class="s">$1</i>');
+$('#codeCards').innerHTML = D.PROCESS.map(([file, h, p, code], i) => `<article class="code reveal">
+  <div class="code-bar"><span></span><span></span><span></span><b class="mono">${file}</b></div>
+  <pre>${hl(code)}</pre>
+  <div class="code-foot"><span class="mono">STEP ${i + 1}</span><h3>${h}</h3><p>${p}</p></div>
+</article>`).join('');
+
+/* ---------- TOOLKIT SPHERE ---------- */
+const sphere = $('#sphere'), groupsEl = $('#tkGroups');
+const tags = [];
+D.TOOLGROUPS.forEach(([g, sub, list], gi) => {
+  groupsEl.append(el('li', 'reveal', `<button type="button" data-g="${gi}"><span class="mono">0${gi + 1}</span><span><strong>${g}</strong><small>${sub}</small></span></button>`));
+  list.forEach(t => { const s = el('span', 'sp', t); s.dataset.g = gi; sphere.append(s); tags.push(s); });
+});
+const TN = tags.length;
+const pts = tags.map((_, i) => { const y = 1 - (i / (TN - 1)) * 2, r = Math.sqrt(1 - y * y), th = Math.PI * (3 - Math.sqrt(5)) * i; return [Math.cos(th) * r, y, Math.sin(th) * r]; });
+let ax = .3, ay = 0, vxs = .004, vys = .002, drag = null, sphOn = false;
+const lightGroup = g => { sphere.classList.toggle('focus', g != null); tags.forEach(t => t.classList.toggle('lit', g != null && t.dataset.g == g)); $$('button', groupsEl).forEach(b => b.classList.toggle('on', b.dataset.g == g)); };
+$$('button', groupsEl).forEach(b => { b.onmouseenter = b.onfocus = () => lightGroup(b.dataset.g); b.onmouseleave = b.onblur = () => lightGroup(null); b.onclick = () => lightGroup(b.dataset.g); });
+const drawSphere = () => {
+  if (!sphOn) return;
+  if (!drag) { ay += vys; ax += vxs * .3; vys += (.002 - vys) * .02; vxs += (.004 - vxs) * .02; }
+  const R = sphere.clientWidth * .38, ca = Math.cos(ax), sa = Math.sin(ax), cb = Math.cos(ay), sb = Math.sin(ay);
+  pts.forEach(([x, y, z], i) => {
+    const x1 = x * cb + z * sb, z1 = -x * sb + z * cb, y2 = y * ca - z1 * sa, z2 = y * sa + z1 * ca;
+    const s = (z2 + 2) / 3;
+    tags[i].style.transform = `translate(-50%,-50%) translate3d(${x1 * R}px,${y2 * R}px,0) scale(${.6 + s * .55})`;
+    tags[i].style.opacity = (.25 + s * .75).toFixed(2);
+    tags[i].style.zIndex = Math.round(s * 100);
+  });
+  requestAnimationFrame(drawSphere);
+};
+new IntersectionObserver(([e]) => { const was = sphOn; sphOn = e.isIntersecting; if (sphOn && !was) requestAnimationFrame(drawSphere); }).observe(sphere);
+sphere.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; sphere.setPointerCapture(e.pointerId); });
+sphere.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; ay += dx * .008; ax -= dy * .008; vys = dx * .002; vxs = -dy * .002; drag = { x: e.clientX, y: e.clientY }; });
+const endDrag = () => { drag = null; };
+sphere.addEventListener('pointerup', endDrag); sphere.addEventListener('pointercancel', endDrag);
+
+/* ---------- TESTIMONIALS + FAQ ---------- */
+$('#quotes').innerHTML = D.TESTIMONIALS.map(t => `<figure class="quote reveal"><span class="qm" aria-hidden="true">“</span><blockquote>${t.quote}</blockquote><figcaption><span class="av" aria-hidden="true">${t.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span><span><strong>${t.name}</strong><small>${t.role}</small></span></figcaption></figure>`).join('');
+$('#faqList').innerHTML = D.FAQ.map(([q, a], i) => `<details class="reveal"${i ? '' : ' open'}><summary>${q}<i aria-hidden="true">+</i></summary><p>${a}</p></details>`).join('');
+
+/* ---------- CONTACT ---------- */
+const C = D.CONTACT;
+$('#ctLinks').innerHTML = [
+  ['Email', C.email, `mailto:${C.email}`], ['Phone', C.phone, `tel:${C.phone.replace(/\s/g, '')}`],
+  ['WhatsApp', 'Message me directly', `https://wa.me/${C.wa}`], ['LinkedIn', 'hanifshaikh268', C.linkedin],
+].map(([k, v, h]) => `<li><a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><span class="mono">${k}</span><strong>${v}</strong><i>↗</i></a></li>`).join('');
+const form = $('#ctForm'); let via = 'mail';
+$$('[data-send]', form).forEach(b => b.onclick = () => { via = b.dataset.send; });
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(form), body = `Hi Hanif,\n\n${f.get('msg')}\n\n— ${f.get('name')} (${f.get('email')})\nNeed: ${f.get('need')}`;
+  if (via === 'wa') window.open(`https://wa.me/${C.wa}?text=${encodeURIComponent(body)}`, '_blank', 'noopener');
+  else location.href = `mailto:${C.email}?subject=${encodeURIComponent('Portfolio enquiry — ' + f.get('need'))}&body=${encodeURIComponent(body)}`;
+});
+
+/* ---------- LIGHTBOX ---------- */
+const lb = $('#lightbox'), lbv = $('#lbVideo'), heroV = $('.hero-reel video');
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-video]'); if (!t) return;
+  e.preventDefault();
+  $('#lbTitle').textContent = t.dataset.title || '';
+  $$('video').forEach(v => { if (v !== lbv) v.pause(); });
+  lbv.src = t.dataset.video; lbv.muted = false;
+  lb.showModal(); lbv.play().catch(() => {});
+});
+const closeLb = () => { lbv.pause(); lbv.removeAttribute('src'); lbv.load(); lb.close(); heroV.play().catch(() => {}); };
+$('#lbClose').onclick = closeLb;
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+lb.addEventListener('cancel', e => { e.preventDefault(); closeLb(); });
+
+/* ---------- AI AGENTS ---------- */
+const layer = $('#agents'), hud = $('#hud');
+const arrow = c => `<svg width="18" height="20" viewBox="0 0 18 20"><path d="M1 1l15 7-6.5 2L7 18z" fill="${c}" stroke="#FFFDF8" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const agentCount = () => small() ? 3 : D.AGENTS.length;
+$('#hudAvs').innerHTML = D.AGENTS.map(a => `<i style="background:${a.color}" title="${a.name}"></i>`).join('');
+let tasks = 0, paused = reduce;
+const agents = D.AGENTS.map((a, i) => {
+  const n = el('div', 'agent', `${arrow(a.color)}<span class="ag-name" style="background:${a.color}">${a.name}</span><span class="ag-task"></span>`);
+  layer.append(n);
+  return { ...a, node: n, x: innerWidth * (.15 + .7 * Math.random()), y: innerHeight * (.2 + .6 * Math.random()), i, timer: 0 };
+});
+const TARGETS = 'h2, h3, .btn, .proj, .quote, .flip, .cs, .code, .chip, .tag, .facts div, .bring-list a, .sp';
+const pickTarget = self => {
+  // each agent takes its own element, away from where the other agents are
+  const taken = new Set(agents.filter(o => o !== self && o.t).map(o => o.t));
+  const others = agents.filter(o => o !== self && !o.node.classList.contains('off'));
+  const vis = $$(TARGETS).filter(e => {
+    if (taken.has(e)) return false;
+    const r = e.getBoundingClientRect();
+    if (!(r.width > 0 && r.top > 70 && r.bottom < innerHeight - 70 && r.left >= 0 && r.right <= innerWidth)) return false;
+    const cx = r.left + r.width / 2, cy = r.top + Math.min(r.height, 60) / 2;
+    return others.every(o => Math.hypot(o.x - cx, o.y - cy) > 170);
+  });
+  return vis.length ? vis[Math.floor(Math.random() * vis.length)] : null;
+};
+const place = a => { a.node.style.transform = `translate3d(${a.x}px,${a.y}px,0)`; };
+const act = a => {
+  if (paused || a.i >= agentCount()) { a.node.classList.add('off'); a.timer = setTimeout(() => act(a), 1500); return; }
+  a.node.classList.remove('off');
+  const t = pickTarget(a);
+  a.t = t;
+  if (!t && Math.random() < .6) { a.node.classList.add('off'); a.timer = setTimeout(() => act(a), 1200 + Math.random() * 1500); return; }
+  if (t) {
+    const r = t.getBoundingClientRect();
+    a.x = clamp(r.left + r.width * (.2 + Math.random() * .6), 10, innerWidth - 160);
+    a.y = clamp(r.top + Math.min(r.height, 60) * (.3 + Math.random() * .5), 70, innerHeight - 90);
+  } else { a.x = innerWidth * Math.random(); a.y = innerHeight * (.2 + Math.random() * .6); }
+  place(a);
+  a.timer = setTimeout(() => {
+    if (paused) return act(a);
+    const task = a.tasks[Math.floor(Math.random() * a.tasks.length)];
+    const bub = $('.ag-task', a.node); bub.textContent = task; a.node.classList.add('busy');
+    if (t) { t.classList.add('agent-hit'); setTimeout(() => t.classList.remove('agent-hit'), 1400); }
+    $('#hudTasks').textContent = ++tasks;
+    a.timer = setTimeout(() => { a.node.classList.remove('busy'); act(a); }, 1800 + Math.random() * 1200);
+  }, 1500);
+};
+agents.forEach((a, k) => { place(a); a.timer = setTimeout(() => act(a), 600 + k * 450); });
+const pauseBtn = $('#hudPause');
+const setPaused = p => { paused = p; hud.classList.toggle('paused', p); pauseBtn.textContent = p ? 'Resume' : 'Pause'; layer.classList.toggle('hidden', p); $('#hudCount').textContent = p ? 0 : agentCount(); };
+pauseBtn.onclick = () => setPaused(!paused);
+setPaused(paused);
+addEventListener('resize', () => { if (!paused) $('#hudCount').textContent = agentCount(); });
+
+/* ---------- REVEAL ---------- */
+const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: .1 });
+$$('.reveal').forEach(r => rio.observe(r));
+})();
