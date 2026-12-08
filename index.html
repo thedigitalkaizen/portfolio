@@ -9,14 +9,27 @@
 <title>Hanif Shaikh — Performance Marketer &amp; Growth Systems</title>
 <meta name="description" content="Hanif Shaikh — performance marketer and growth-systems builder in Mumbai. Meta & Google Ads, CRMs, automation, landing pages and content.">
 <meta name="theme-color" content="#F5F8FF">
+<link rel="canonical" href="https://thedigitalkaizen.github.io/portfolio/">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thedigitalkaizen.github.io/portfolio/">
+<meta property="og:site_name" content="Hanif Shaikh">
 <meta property="og:title" content="Hanif Shaikh — Performance Marketer & Growth Systems">
-<meta property="og:description" content="Ads, CRMs, automations and content — planned, built and run.">
-<meta property="og:image" content="media/shots/leadops-overview.jpg">
+<meta property="og:description" content="Meta & Google Ads, CRMs and growth systems that catch every lead. Planned, built and run.">
+<meta property="og:image" content="https://thedigitalkaizen.github.io/portfolio/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hanif Shaikh, performance marketer in Mumbai">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hanif Shaikh — Performance Marketer & Growth Systems">
+<meta name="twitter:description" content="Meta & Google Ads, CRMs and growth systems that catch every lead.">
+<meta name="twitter:image" content="https://thedigitalkaizen.github.io/portfolio/media/og.jpg">
 <link rel="preload" href="fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=13">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Hanif Shaikh","jobTitle":"Performance Marketer & Growth Lead","address":{"@type":"PostalAddress","addressLocality":"Mumbai","addressCountry":"IN"},"sameAs":["https://www.linkedin.com/in/hanifshaikh268/"]}</script>
+<link rel="stylesheet" href="css/style.css?v=16">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Hanif Shaikh","jobTitle":"Performance Marketer","url":"https://thedigitalkaizen.github.io/portfolio/","image":"https://thedigitalkaizen.github.io/portfolio/media/og.jpg","knowsAbout":["Meta Ads","Google Ads","Lead generation","CRM","Marketing automation"],"address":{"@type":"PostalAddress","addressLocality":"Mumbai","addressCountry":"IN"},"sameAs":["https://www.linkedin.com/in/hanifshaikh268/"]}</script>
 </head>
 <body data-mode="client">
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="grain" aria-hidden="true"></div>
 
 <!-- AI agent team -->
@@ -44,7 +57,7 @@
   </nav>
 </header>
 
-<main id="top">
+<main id="top"><span id="main" tabindex="-1"></span>
 
   <!-- HERO -->
   <section class="hero">
@@ -81,7 +94,7 @@
         <span class="tag t3">Automation</span>
         <span class="tag t4">Google Ads</span>
         <button class="hero-reel" data-video="media/film.mp4?v=8" data-title="The film · 13 seconds" aria-label="Play the 13-second film">
-          <video src="media/film.mp4?v=8" poster="media/poster/film.jpg?v=8" muted loop autoplay playsinline preload="metadata"></video>
+          <video src="media/film-sm.mp4" poster="media/poster/film.jpg?v=8" muted loop autoplay playsinline preload="metadata"></video>
           <span class="mono"><i class="rec"></i> THE FILM · TAP TO PLAY</span>
         </button>
       </div>
@@ -114,7 +127,7 @@
         <div class="film-bar"><i id="filmBar"></i></div>
         <a href="#about" class="mono skip">SKIP FILM ↓</a>
       </div>
-      <div class="phone"><video id="filmVideo" src="media/film.mp4?v=8" poster="media/poster/film.jpg?v=8" muted playsinline preload="auto"></video></div>
+      <div class="phone"><video id="filmVideo" src="media/film.mp4?v=8" poster="media/poster/film.jpg?v=8" muted playsinline preload="metadata"></video></div>
     </div>
   </section>
 
@@ -293,11 +306,14 @@
             <option>Something else</option>
           </select>
         </label>
+        <label>WhatsApp number <small>(optional)</small><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
         <label>Tell me about it<textarea name="msg" rows="4" required></textarea></label>
+        <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
         <div class="ct-actions">
           <button class="btn primary" type="submit" data-send="mail">Send email ↗</button>
           <button class="btn ghost" type="submit" data-send="wa">Send on WhatsApp</button>
         </div>
+        <p class="ct-status" id="ctStatus" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
@@ -314,7 +330,7 @@
   <video id="lbVideo" controls playsinline></video>
 </dialog>
 
-<script src="js/data.js?v=10"></script>
-<script src="js/main.js?v=12" defer></script>
+<script src="js/data.js?v=11"></script>
+<script src="js/main.js?v=15" defer></script>
 </body>
 </html>

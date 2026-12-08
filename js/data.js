@@ -8,6 +8,11 @@ CONTACT: {
   phone: '+91 76664 59020',
   wa: '917666459020',
   linkedin: 'https://www.linkedin.com/in/hanifshaikh268/',
+  // Contact form → CRM. In the Kaizen CRM (owner login): add a client called "Portfolio",
+  // open its Lead API panel, create a key, and paste it below. Empty = the form falls back
+  // to email and WhatsApp, as before.
+  leadApi: 'https://script.google.com/macros/s/AKfycbx6EB2OdR0G_ALa753jCtawTBJqDJpvrKc3ipHGpTo6YASbF9d78AUZNH4ba4ZoHTRzKQ/exec',
+  leadKey: '',
 },
 
 // Stats bar — Hanif's own numbers.

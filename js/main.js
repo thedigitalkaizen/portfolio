@@ -33,9 +33,16 @@ $('#ticker').innerHTML = [...D.TICKER, ...D.TICKER].map(t => `<span>${t}</span><
 $('#certs').innerHTML = D.CERTS.map(([i, n, s]) => `<li><span class="ci">${i}</span><span><strong>${n}</strong><small>${s}</small></span></li>`).join('');
 
 /* ---------- BRANDS: flip cards ---------- */
-$('#flips').innerHTML = D.BRANDS.map(b => `<button class="flip reveal" type="button" aria-label="${b.name}: ${b.did.join(', ')}"><span class="flip-in">
-  <span class="face front" style="--bc:${b.color}"><span class="ini">${b.ini}</span><strong class="wm wm-${b.look}">${b.name}</strong><small>${b.site ? `<b>${b.site}</b>` : ''}${b.sector}</small></span>
-  <span class="face back"><small class="mono">WHAT I DID</small><ul>${b.did.map(d => `<li>${d}</li>`).join('')}</ul><strong>${b.name}</strong></span>
+$('#flips').innerHTML = D.BRANDS.map(b => `<button class="flip reveal" type="button" style="--bc:${b.color}" aria-label="${b.name}, ${b.sector}: ${b.did.join(', ')}"><span class="flip-in">
+  <span class="face front">
+    <span class="f-ghost" aria-hidden="true">${b.ini}</span>
+    <span class="f-top"><span class="ini">${b.ini}</span></span>
+    <span class="f-sec">${b.sector}</span>
+    <strong class="wm wm-${b.look}">${b.name}</strong>
+    <span class="f-did">${b.did.slice(0, 2).map(d => `<i>${d}</i>`).join('')}</span>
+    <span class="f-foot"><span>${b.site || ''}</span><span class="f-hint">${b.did.length} things I did ↻</span></span>
+  </span>
+  <span class="face back"><small class="mono">WHAT I DID</small><ul>${b.did.map(d => `<li>${d}</li>`).join('')}</ul><strong>${b.name}</strong>${b.site ? `<span class="b-site">${b.site}</span>` : ''}</span>
 </span></button>`).join('');
 $$('.flip').forEach(f => f.onclick = () => f.classList.toggle('on'));
 
@@ -89,6 +96,8 @@ $$('[data-val]').forEach(dd => {
 const film = $('#film'), fv = $('#filmVideo'), scenes = $$('.scene'), bar = $('#filmBar'), sceneNo = $('#sceneNo');
 let shown = 0, seeking = false, curScene = 0;
 fv.addEventListener('seeked', () => { seeking = false; });
+// load the full film only when it's about two screens away
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { fv.preload = 'auto'; fv.load(); o.disconnect(); } }, { rootMargin: '25% 0px' }).observe(film);
 const sectionProgress = sec => { const r = sec.getBoundingClientRect(); return clamp(-r.top / (sec.offsetHeight - innerHeight)); };
 
 /* ---------- VORTEX → RING → ARCH ---------- */
@@ -250,13 +259,37 @@ $('#ctLinks').innerHTML = [
   ['Email', C.email, `mailto:${C.email}`], ['Phone', C.phone, `tel:${C.phone.replace(/\s/g, '')}`],
   ['WhatsApp', 'Message me directly', `https://wa.me/${C.wa}`], ['LinkedIn', 'hanifshaikh268', C.linkedin],
 ].map(([k, v, h]) => `<li><a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><span class="mono">${k}</span><strong>${v}</strong><i>↗</i></a></li>`).join('');
-const form = $('#ctForm'); let via = 'mail';
+const form = $('#ctForm'), status = $('#ctStatus'); let via = 'mail';
+const toCrm = !!(C.leadApi && C.leadKey);
+if (toCrm) { const b = $('[data-send=mail]', form); b.dataset.send = 'crm'; b.textContent = 'Send message →'; }
 $$('[data-send]', form).forEach(b => b.onclick = () => { via = b.dataset.send; });
-form.addEventListener('submit', e => {
+const say = (t, ok) => { status.textContent = t; status.className = 'ct-status' + (ok === true ? ' ok' : ok === false ? ' bad' : ''); };
+form.addEventListener('submit', async e => {
   e.preventDefault();
-  const f = new FormData(form), body = `Hi Hanif,\n\n${f.get('msg')}\n\n— ${f.get('name')} (${f.get('email')})\nNeed: ${f.get('need')}`;
-  if (via === 'wa') window.open(`https://wa.me/${C.wa}?text=${encodeURIComponent(body)}`, '_blank', 'noopener');
-  else location.href = `mailto:${C.email}?subject=${encodeURIComponent('Portfolio enquiry — ' + f.get('need'))}&body=${encodeURIComponent(body)}`;
+  const f = new FormData(form);
+  if (f.get('website')) return; // a bot filled the hidden field
+  const body = `Hi Hanif,
+
+${f.get('msg')}
+
+— ${f.get('name')} (${f.get('email')}${f.get('phone') ? ', ' + f.get('phone') : ''})
+Need: ${f.get('need')}`;
+  if (via === 'wa') { window.open(`https://wa.me/${C.wa}?text=${encodeURIComponent(body)}`, '_blank', 'noopener'); return; }
+  if (via !== 'crm') { location.href = `mailto:${C.email}?subject=${encodeURIComponent('Portfolio enquiry — ' + f.get('need'))}&body=${encodeURIComponent(body)}`; return; }
+  const btn = $('[data-send=crm]', form); btn.disabled = true; say('Sending…');
+  try {
+    // text/plain keeps this a simple request, so Apps Script answers without a CORS preflight
+    const r = await fetch(C.leadApi, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+      leadKey: C.leadKey, name: f.get('name'), email: f.get('email'), phone: f.get('phone'), source: 'website', campaign: 'portfolio',
+      notes: `${f.get('need')}
+
+${f.get('msg')}` }) });
+    const j = await r.json();
+    if (!j.ok || !j.received && !(j.results || []).some(x => x.duplicate)) throw new Error(j.e || 'not saved');
+    form.reset(); say(`Thanks — got it. I'll reply within a day.`, true);
+  } catch (err) {
+    say('That didn’t go through. Please send it on WhatsApp instead, or email ' + C.email + '.', false);
+  } finally { btn.disabled = false; }
 });
 
 /* ---------- CURVED REEL WALL (hero) ---------- */
