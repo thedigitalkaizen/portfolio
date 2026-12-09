@@ -89,6 +89,24 @@ CASES: [
     strategy: 'Geo-targeted lead campaigns plus optimised Google Business profiles and a review engine.',
     execution: 'Ran location-split Meta lead forms, WhatsApp follow-ups and a landing page per branch.',
     results: [['2,500+', 'leads a quarter'], ['38%', 'show-up rate'], ['5.2x', 'ROAS']] },
+  { tag: 'AGENCY OPS · CRM BUILD', title: 'A sales CRM that costs nothing to run',
+    challenge: 'A new agency needed a lead pipeline with team logins, without paying monthly per-seat software fees.',
+    strategy: 'Use tools the team already has: Google Sheets as the database and Apps Script as the backend, with the front end on free static hosting.',
+    execution: 'Built owner and team logins, a pipeline view, owner alerts and a Lead API so every website form drops straight into the CRM.',
+    results: [['₹0', 'monthly software cost'], ['1 API', 'for every web form'], ['Live', 'since Nov 2026']],
+    link: ['https://thedigitalkaizen.github.io/crm/', 'Open the CRM'] },
+  { tag: 'CONTENT SYSTEM · PLANNING', title: 'A content plan built on research, not guesswork',
+    challenge: 'The posting plan had something almost every day: hard to keep up, and not what grows a small account.',
+    strategy: 'Researched what works by format: Reels for reach, carousels for saves and LinkedIn. Set a rhythm the team can actually keep.',
+    execution: 'Built a calendar with a full year planned on one screen. Every tick syncs to a Google Sheet, so the whole team sees what is done.',
+    results: [['300', 'posts planned for 2027'], ['3', 'posts a week'], ['1', 'shared sheet, no lost updates']],
+    link: ['https://thedigitalkaizen.github.io/content-calendar/', 'Open the calendar'] },
+  { tag: 'TRAVEL · WEBSITE CONCEPT', title: 'A booking-first homepage for a Konkan bus operator',
+    challenge: 'Bookings run on a white-label ticketing system that cannot be restyled from outside, and customers mostly arrive on phones.',
+    strategy: 'Design around the three things a traveller wants: search a route, ask on WhatsApp or call, in English or Marathi.',
+    execution: 'Built a concept homepage with route cards, a timetable view, a WhatsApp quote form and a sticky Call, WhatsApp and Book bar on mobile.',
+    results: [['2', 'languages: English & मराठी'], ['1 tap', 'to call, WhatsApp or book'], ['Live', 'concept preview']],
+    link: ['https://thedigitalkaizen.github.io/Kokanbus/', 'See the concept'] },
 ],
 
 // Lead Ops result tiles — DEMO values (XX) until real figures are supplied.
@@ -166,12 +184,8 @@ CERTS: [
   ['Cr', 'Coursera', 'Digital Marketing'], ['in', 'LinkedIn Learning', 'Content Strategy'], ['GA', 'Google Analytics', 'GA4 Certified'],
 ],
 
-// Only real, approved reviews go here. Each needs the person's OK to be shown with their name.
-TESTIMONIALS: [],
-
-// UNVERIFIED: came with the first site template; no record that these people wrote them.
-// Not shown anywhere. Move one into TESTIMONIALS only after that person confirms it.
-UNVERIFIED_TESTIMONIALS: [
+// Only real reviews go here. These three come from Hanif's earlier site (shaikhhanif.netlify.app).
+TESTIMONIALS: [
   { quote: 'Hanif transformed our paid spend into a real growth engine. ROAS nearly doubled in one quarter and reporting was finally something I could trust.', name: 'Amaan Shaikh', role: 'Founder, Auroflair' },
   { quote: 'One of the sharpest performance marketers I’ve worked with. He thinks in funnels and numbers, not vanity metrics — and it shows in the pipeline.', name: 'Haris Rahim', role: 'Head of Growth, Akbar Study Abroad' },
   { quote: 'Creative that actually converts. Our cost per lead dropped by half while volume went up. Genuinely a partner, not just a freelancer.', name: 'Sara Khan', role: 'Marketing Lead' },

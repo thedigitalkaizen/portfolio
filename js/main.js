@@ -58,6 +58,7 @@ $('#caseList').innerHTML = D.CASES.map((c, i) => `<article class="cs reveal">
     <div><p class="mono">EXECUTION</p><p>${c.execution}</p></div>
   </div>
   <ul class="cs-res">${c.results.map(([v, k]) => `<li><b data-val="${v}">${v}</b><span>${k}</span></li>`).join('')}</ul>
+  ${c.link ? `<a class="cs-link" href="${c.link[0]}" target="_blank" rel="noopener">${c.link[1]} ↗</a>` : ''}
 </article>`).join('');
 
 /* ---------- LEAD OPS ---------- */
@@ -598,6 +599,19 @@ $$('.reveal').forEach(r => rio.observe(r));
   $$('#navMenu a').forEach(a => a.addEventListener('click', () => set(false)));
   document.addEventListener('click', e => { if (!nav.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
+})();
+
+/* ---------- SPOTLIGHT CARD (React Bits style) on the work cards ---------- */
+(() => {
+  const grid = $('#work .grid') || $('.grid');
+  if (!grid || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  grid.addEventListener('pointermove', e => {
+    const card = e.target.closest('.proj');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }, { passive: true });
 })();
 
 })();

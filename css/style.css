@@ -836,3 +836,16 @@ body{background:radial-gradient(1200px 700px at 85% -10%,rgba(59,130,246,.16),tr
   .ll-seq{gap:40px;padding-right:40px}
   .ll-item{filter:none;opacity:.9}
 }
+
+/* v14: React Bits - Spotlight Card on work cards */
+.grid .proj{position:relative;isolation:isolate}
+.grid .proj::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(47,107,255,.13),rgba(123,77,255,.06) 35%,transparent 60%)}
+.grid .proj::after{content:"";position:absolute;inset:-1px;z-index:3;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;padding:1.5px;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),#2F6BFF,rgba(123,77,255,.6) 40%,transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.grid .proj:hover::before,.grid .proj:hover::after{opacity:1}
+
+/* v14: case study link */
+.cs-link{justify-self:start;align-self:start;width:max-content;grid-column:1/-1;display:inline-flex;align-items:center;gap:6px;margin-top:18px;font-weight:600;font-size:14px;color:var(--gold);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+.cs-link:hover{color:var(--ink)}
