@@ -80,17 +80,71 @@ const caseIO = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: '-45% 0px -45% 0px' });
 [...steps.children].forEach(l => caseIO.observe(l));
 
-/* ---------- COUNT-UPS (any [data-val] with a number in it) ---------- */
+/* ---------- COUNT UP (React Bits style: spring physics, staggered) ---------- */
 $$('[data-val]').forEach(dd => {
   const raw = dd.dataset.val; const m = raw && raw.match(/^(\D*)([\d,.]+)(.*)$/);
   if (!m || reduce) return;
   const [, pre, num, post] = m, to = parseFloat(num.replace(/,/g, '')), dec = (num.split('.')[1] || '').length, commas = num.includes(',');
   const show = v => pre + (commas ? Math.round(v).toLocaleString('en-IN') : v.toFixed(dec)) + post;
+  const group = dd.parentElement && dd.parentElement.parentElement;
+  const order = group ? [...group.querySelectorAll('[data-val]')].indexOf(dd) : 0;
   dd.textContent = show(0);
-  let t0;
-  const step = now => { const k = clamp((now - t0) / 1500); dd.textContent = k < 1 ? show(to * (1 - Math.pow(1 - k, 3))) : raw; if (k < 1) requestAnimationFrame(step); };
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { t0 = performance.now(); requestAnimationFrame(step); o.disconnect(); } }, { threshold: .4 }).observe(dd);
+  dd.classList.add('cu');
+  // critically damped spring: fast start, soft landing, no overshoot past the real number
+  const K = 16, C = 8;
+  let x = 0, v = 0, last = 0;
+  const step = now => {
+    let dt = Math.min(0.25, (now - last) / 1000); last = now;
+    for (let i = 0; i < 12; i++) { const h = dt / 12; v += (K * (to - x) - C * v) * h; x = Math.min(to, x + v * h); }
+    if (to - x < Math.max(0.5, to * 0.002)) { dd.textContent = raw; dd.classList.add('cu-done'); return; }
+    dd.textContent = show(dec ? x : Math.floor(x));
+    requestAnimationFrame(step);
+  };
+  new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return;
+    o.disconnect();
+    setTimeout(() => { last = performance.now(); requestAnimationFrame(step); }, Math.max(0, order) * 140);
+  }, { threshold: .4 }).observe(dd);
 });
+
+/* ---------- LOGO LOOP (React Bits style: endless brand strip, slows on hover) ---------- */
+(() => {
+  const host = $('#logoLoop'); if (!host) return;
+  const view = host.querySelector('.ll-view'), track = host.querySelector('.ll-track');
+  const item = b => `<a class="ll-item" href="#brands" style="--bc:${b.color}" title="${b.name} · ${b.sector}"><i>${b.ini}</i><strong class="wm wm-${b.look}">${b.name}</strong></a>`;
+  track.innerHTML = `<div class="ll-seq" role="list">${D.BRANDS.map(b => `<span role="listitem">${item(b)}</span>`).join('')}</div>`;
+  const first = track.firstElementChild;
+  const fill = () => {
+    const need = Math.ceil(view.clientWidth / Math.max(1, first.offsetWidth)) + 1;
+    while (track.children.length < need + 1) {
+      const c = first.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      c.querySelectorAll('a').forEach(a => { a.tabIndex = -1; });
+      track.appendChild(c);
+    }
+  };
+  fill();
+  addEventListener('resize', fill);
+  if (reduce) { host.classList.add('ll-static'); return; }
+  const SPEED = small() ? 38 : 55, SLOW = 8;
+  let x = 0, v = SPEED, target = SPEED, last = 0, on = false;
+  const slow = () => { target = SLOW; }, go = () => { target = SPEED; };
+  view.addEventListener('mouseenter', slow); view.addEventListener('mouseleave', go);
+  view.addEventListener('focusin', slow); view.addEventListener('focusout', go);
+  const tick = now => {
+    if (!on) return;
+    const dt = Math.min(0.2, (now - last) / 1000); last = now;
+    v += (target - v) * (1 - Math.exp(-dt / 0.3));
+    const w = first.offsetWidth;
+    x = (x + v * dt) % w;
+    track.style.transform = `translate3d(${-x.toFixed(2)}px,0,0)`;
+    requestAnimationFrame(tick);
+  };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); }
+    else if (!e.isIntersecting) on = false;
+  }).observe(host);
+})();
 
 /* ---------- SCROLL FILM ---------- */
 const film = $('#film'), fv = $('#filmVideo'), scenes = $$('.scene'), bar = $('#filmBar'), sceneNo = $('#sceneNo');
