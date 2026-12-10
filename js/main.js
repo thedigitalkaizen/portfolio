@@ -303,7 +303,7 @@ sphere.addEventListener('pointerup', endDrag); sphere.addEventListener('pointerc
 $('#quotes').innerHTML = D.TESTIMONIALS.map(t => `<figure class="quote reveal"><span class="qm" aria-hidden="true">“</span><blockquote>${t.quote}</blockquote><figcaption><span class="av" aria-hidden="true">${t.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span><span><strong>${t.name}</strong><small>${t.role}</small></span></figcaption></figure>`).join('');
 if (!D.TESTIMONIALS.length) { $('#quotes').remove(); $('#clients > .sec-head').remove(); }
 /* review wall: real reviews always; the 50 samples only on localhost or ?demo=reviews */
-const demoReviews = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]demo=reviews/.test(location.search);
+const demoReviews = /[?&]demo=reviews/.test(location.search);
 const wallItems = demoReviews ? D.TESTIMONIALS.concat(D.SAMPLE_REVIEWS || []) : [];
 if (wallItems.length > 6) {
   const card = t => `<figure class="wq"><div class="stars" aria-hidden="true">★★★★★</div><blockquote>${t.quote}</blockquote><figcaption><span class="av">${t.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span><span><strong>${t.name}</strong><small>${t.role}</small></span></figcaption></figure>`;
@@ -311,6 +311,13 @@ if (wallItems.length > 6) {
   rows.forEach((r, k) => { const part = wallItems.filter((_, i) => i % rows.length === k).map(card).join(''); r.innerHTML = part + part; });
   $('#wall').hidden = false;
   $('#wallNote').textContent = `${wallItems.length} reviews · preview with sample placeholders (only visible locally)`;
+} else {
+  /* until real reviews come in: what I did for each client (facts only, no quotes) */
+  const card = b => `<figure class="wq wq-did" style="--bc:${b.color}"><p class="mono wq-lab">WHAT I DID</p><ul>${b.did.map(d => `<li>${d}</li>`).join('')}</ul><figcaption><span class="av" style="background:${b.color}">${b.ini}</span><span><strong>${b.name}</strong><small>${b.sector}</small></span></figcaption></figure>`;
+  const rows = $$('#wall .wall-track');
+  rows.forEach((r, k) => { const part = D.BRANDS.filter((_, i) => i % rows.length === k).map(card).join(''); r.innerHTML = part + part + part; });
+  $('#wall').hidden = false;
+  $('#wallNote').textContent = `${D.BRANDS.length} brands · what I did for each`;
 }
 $('#reviewWa').href = `https://wa.me/${D.CONTACT.wa}?text=${encodeURIComponent('Hi Hanif, here is my review of working with you:\n\n')}`;
 $('#faqList').innerHTML = D.FAQ.map(([q, a], i) => `<details class="reveal"${i ? '' : ' open'}><summary>${q}<i aria-hidden="true">+</i></summary><p>${a}</p></details>`).join('');

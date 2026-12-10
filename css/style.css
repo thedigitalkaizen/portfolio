@@ -933,3 +933,8 @@ body{background:radial-gradient(1200px 700px at 85% -10%,rgba(59,130,246,.16),tr
   .case-list{scroll-padding:0 var(--pad)}
   .cases .sec-head p:last-child::after{content:" Swipe →";color:var(--blue);font-weight:600}
 }
+.wq-did .wq-lab{font-size:10.5px;letter-spacing:.14em;color:var(--bc);margin-bottom:10px}
+.wq-did ul{list-style:none;display:grid;gap:6px;margin-bottom:18px;color:var(--text);font-size:15px}
+.wq-did li{padding-left:22px;position:relative}
+.wq-did li::before{content:"✓";position:absolute;left:0;color:var(--bc);font-weight:700}
+.wq-did .av{color:#fff;font-size:11px}
