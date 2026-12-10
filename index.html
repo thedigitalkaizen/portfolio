@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <title>Hanif Shaikh — Performance Marketer &amp; Growth Systems</title>
 <meta name="description" content="Hanif Shaikh — performance marketer and growth-systems builder in Mumbai. Meta & Google Ads, CRMs, automation, landing pages and content.">
 <meta name="theme-color" content="#F5F8FF">
@@ -25,11 +25,13 @@
 <meta name="twitter:description" content="Meta & Google Ads, CRMs and growth systems that catch every lead.">
 <meta name="twitter:image" content="https://thedigitalkaizen.github.io/portfolio/media/og.jpg">
 <link rel="preload" href="fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=23">
+<link rel="preload" href="media/me/hanif-desk.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="css/style.css?v=24">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Hanif Shaikh","jobTitle":"Performance Marketer","url":"https://thedigitalkaizen.github.io/portfolio/","image":"https://thedigitalkaizen.github.io/portfolio/media/og.jpg","knowsAbout":["Meta Ads","Google Ads","Lead generation","CRM","Marketing automation"],"address":{"@type":"PostalAddress","addressLocality":"Mumbai","addressCountry":"IN"},"sameAs":["https://www.linkedin.com/in/hanifshaikh268/"]}</script>
 </head>
 <body data-mode="client">
 <a class="skip-link" href="#main">Skip to content</a>
+<div class="prog" id="prog" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 
 <!-- AI agent team -->
@@ -51,7 +53,8 @@
     <a href="#about">About</a>
     <a href="#cases">Case studies</a>
     <a href="#work">Work</a>
-    <a href="#leadops">Lead Ops</a>
+    <a href="#sectors">Sectors</a>
+    <a href="#plan">Free plan</a>
     <a href="https://www.linkedin.com/in/hanifshaikh268/" target="_blank" rel="noopener" class="li-link" aria-label="LinkedIn profile"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg><span>LinkedIn</span></a>
     <a href="#contact" class="pill">Let's talk</a>
   </nav>
@@ -76,6 +79,10 @@
           <a href="https://www.linkedin.com/in/hanifshaikh268/" target="_blank" rel="noopener" class="btn ghost li-btn"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> LinkedIn</a>
           <a href="Hanif-Shaikh-CV.pdf" download class="btn ghost" data-for="recruiter" data-track="cv_download">Download CV ↓</a>
         </div>
+        <div class="need" data-for="client">
+          <p class="mono">WHAT DO YOU NEED? TAP ONE</p>
+          <div class="need-chips" id="needChips"></div>
+        </div>
       </div>
       <div class="hero-visual">
         <div class="orbit" aria-hidden="true"></div>
@@ -83,7 +90,7 @@
           <div class="p-ring" aria-hidden="true"></div>
           <div class="p-arch">
             <div class="p-grid" aria-hidden="true"></div>
-            <img class="me photo" src="media/me/hanif-desk.jpg" alt="Hanif Shaikh at his desk" width="720" height="1280">
+            <img class="me photo" src="media/me/hanif-desk.webp" alt="Hanif Shaikh at his desk" width="720" height="1280" fetchpriority="high" decoding="async">
           </div>
           <a class="p-plate" href="https://www.linkedin.com/in/hanifshaikh268/" target="_blank" rel="noopener">
             <span class="p-dot"></span><span><b>Hanif Shaikh</b><small>Performance marketer · Mumbai</small></span><i><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></i>
@@ -93,9 +100,9 @@
         <span class="tag t2">CRM</span>
         <span class="tag t3">Automation</span>
         <span class="tag t4">Google Ads</span>
-        <button class="hero-reel" data-video="media/film.mp4?v=8" data-title="The film · 13 seconds" aria-label="Play the 13-second film">
-          <video src="media/film-sm.mp4" poster="media/poster/film.jpg?v=8" muted loop autoplay playsinline preload="metadata"></video>
-          <span class="mono"><i class="rec"></i> THE FILM · TAP TO PLAY</span>
+        <button class="hero-reel" data-video="media/showreel.mp4" data-title="Showreel · 20 seconds" aria-label="Play my 20-second showreel with sound">
+          <video src="media/showreel-sm.mp4" poster="media/poster/showreel.webp" muted loop autoplay playsinline preload="metadata"></video>
+          <span class="mono"><i class="rec"></i> SHOWREEL · TAP FOR SOUND</span>
         </button>
       </div>
     </div>
@@ -126,18 +133,18 @@
           <article class="scene on"><p class="mono">01 · THE PROBLEM</p><h2>Everyone has ideas.<br>Few make them <em>matter.</em></h2><p>Most marketing breaks between the ad and the follow-up. That gap is where I work.</p></article>
           <article class="scene"><p class="mono">02 · THE APPROACH</p><h2>Strategy gives ideas <em>direction.</em></h2><p>I start with the question — who the lead is, where they drop off, what the team needs to see.</p></article>
           <article class="scene"><p class="mono">03 · THE BUILD</p><h2>Then I build the <em>system.</em></h2><p>Ads, landing pages, CRM, automations and reports — wired together so nothing falls through.</p></article>
-          <article class="scene"><p class="mono">04 · LET'S TALK</p><h2>Let's build something that <em>matters.</em></h2><p><a href="#contact" class="link">Get in touch →</a></p></article>
+          <article class="scene"><p class="mono">04 · LET'S TALK</p><h2>Let's build something that <em>matters.</em></h2><p><button type="button" class="btn primary sm" data-video="media/showreel.mp4" data-title="Showreel · 20 seconds">▶ Watch the full showreel</button> <a href="#contact" class="link">Get in touch →</a></p></article>
         </div>
         <div class="film-bar"><i id="filmBar"></i></div>
         <a href="#about" class="mono skip">SKIP FILM ↓</a>
       </div>
-      <div class="phone"><video id="filmVideo" src="media/film.mp4?v=8" poster="media/poster/film.jpg?v=8" muted playsinline preload="metadata"></video></div>
+      <div class="phone"><video id="filmVideo" src="media/film.mp4?v=8" poster="media/poster/film.webp" muted playsinline preload="none"></video></div>
     </div>
   </section>
 
   <!-- ABOUT -->
   <section class="about" id="about">
-    <div class="about-photo reveal"><img src="media/me/hanif-whiteboard.jpg" alt="Hanif drawing a lead funnel on a glass whiteboard" width="720" height="900" loading="lazy"><span class="mono">MUMBAI · REMOTE WORLDWIDE</span></div>
+    <div class="about-photo reveal"><img src="media/me/hanif-sofa.webp" alt="Hanif Shaikh, relaxed on a sofa in his office" width="718" height="968" loading="lazy" decoding="async"><span class="mono">MUMBAI · REMOTE WORLDWIDE</span></div>
     <div class="about-copy">
       <p class="mono kicker reveal">ABOUT</p>
       <h2 class="reveal">Measured in growth, <em>not guesswork.</em></h2>
@@ -157,7 +164,7 @@
     <header class="sec-head reveal">
       <p class="mono kicker">BRANDS · CLIENTS</p>
       <h2>Who I've worked <em>with.</em></h2>
-      <p>Ten brands across education, aviation, travel, D2C and hospitality. Hover or tap a card to flip it.</p>
+      <p>Eleven brands across real estate, education, aviation, travel, D2C and hospitality, in India and the Gulf. Tap a card to see what I did.</p>
     </header>
     <div class="flips" id="flips"></div>
   </section>
@@ -170,6 +177,29 @@
       <p>The short version. Hover a line — each one points to the work that proves it.</p>
     </header>
     <ol class="bring-list" id="bringList"></ol>
+  </section>
+
+  <!-- SECTORS -->
+  <section class="sectors" id="sectors">
+    <header class="sec-head reveal">
+      <p class="mono kicker">BY SECTOR</p>
+      <h2>Built for your <em>industry.</em></h2>
+      <p>Pick your sector to see who I've worked with and how I'd grow you.</p>
+    </header>
+    <div class="sx-tabs" id="sxTabs" role="tablist"></div>
+    <div class="sx-panel" id="sxPanel" role="tabpanel"></div>
+  </section>
+
+  <!-- GROWTH PLAN QUIZ -->
+  <section class="plan" id="plan">
+    <div class="plan-card reveal">
+      <div class="plan-copy">
+        <p class="mono kicker">FREE · 20 SECONDS</p>
+        <h2>Find your growth <em>plan.</em></h2>
+        <p>Answer three questions and see the plan I'd start you on. Then send it to me on WhatsApp in one tap.</p>
+      </div>
+      <div class="quiz" id="quiz" aria-live="polite"></div>
+    </div>
   </section>
 
   <!-- CASE STUDIES -->
@@ -323,6 +353,12 @@
   </section>
 </main>
 
+<nav class="mbar" aria-label="Quick contact">
+  <a href="https://wa.me/917666459020?text=Hi%20Hanif%2C%20I%20saw%20your%20portfolio%20and%20want%20to%20grow%20my%20brand." target="_blank" rel="noopener" class="mb-wa">WhatsApp</a>
+  <a href="tel:+917666459020">Call</a>
+  <a href="#plan" class="mb-plan">Get my plan</a>
+</nav>
+
 <footer class="foot mono">
   <span>© <span id="yr">2026</span> Hanif Shaikh</span>
   <span>Designed &amp; built by hand · Mumbai</span>
@@ -334,7 +370,7 @@
   <video id="lbVideo" controls playsinline></video>
 </dialog>
 
-<script src="js/data.js?v=15"></script>
-<script src="js/main.js?v=22" defer></script>
+<script src="js/data.js?v=16"></script>
+<script src="js/main.js?v=23" defer></script>
 </body>
 </html>

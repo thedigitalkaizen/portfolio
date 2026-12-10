@@ -70,8 +70,8 @@ if (D.RESULTS.some(r => /XX/.test(r.value))) {
 } else $('#results').innerHTML = D.RESULTS.map(r => `<li><b data-val="${r.value}">${r.value || '—'}</b>${r.label}</li>`).join('');
 const steps = $('#caseSteps'), shots = $('#caseShots');
 D.LEADOPS.forEach(([h, p, img], i) => {
-  steps.append(el('li', i ? '' : 'on', `<span class="mono n">0${i + 1} / 0${D.LEADOPS.length}</span><h3>${h}</h3><p>${p}</p><img src="${S}${img}.jpg" alt="${h} — Lead Ops screen, figures blurred" loading="lazy">`));
-  const im = el('img', i ? '' : 'on'); im.src = S + img + '.jpg'; im.alt = h; im.loading = 'lazy'; shots.append(im);
+  steps.append(el('li', i ? '' : 'on', `<span class="mono n">0${i + 1} / 0${D.LEADOPS.length}</span><h3>${h}</h3><p>${p}</p><img src="${S}${img}.webp" alt="${h} — Lead Ops screen, figures blurred" loading="lazy">`));
+  const im = el('img', i ? '' : 'on'); im.src = S + img + '.webp'; im.decoding = 'async'; im.alt = h; im.loading = 'lazy'; shots.append(im);
 });
 const caseIO = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
@@ -159,9 +159,9 @@ const sectionProgress = sec => { const r = sec.getBoundingClientRect(); return c
 const world = $('#vxWorld'), vx = $('#reels'), vxPct = $('#vxPct');
 const vxItems = [];
 D.REELS.forEach(([f, t], i) => {
-  vxItems.push({ html: `<img src="media/poster/${f}.jpg" alt="" loading="lazy"><span class="vx-cap">${t}</span><span class="vx-play">▶</span>`, video: `media/reels/${f}.mp4`, title: t });
+  vxItems.push({ html: `<img src="media/poster/${f}.webp" alt="" loading="lazy" decoding="async"><span class="vx-cap">${t}</span><span class="vx-play">▶</span>`, video: `media/reels/${f}.mp4`, title: t });
   const shot = D.VORTEX_SHOTS[i];
-  if (shot) vxItems.push({ html: `<img src="${S}${shot}.jpg" alt="" loading="lazy" class="land">` });
+  if (shot) vxItems.push({ html: `<img src="${S}${shot}.webp" alt="" loading="lazy" decoding="async" class="land">` });
 });
 const cards = vxItems.map(it => {
   const c = el(it.video ? 'button' : 'div', 'vx-card' + (it.video ? ' is-reel' : ''), it.html);
@@ -227,7 +227,7 @@ const counts = D.PROJECTS.reduce((a, p) => (a[p.cat] = (a[p.cat] || 0) + 1, a), 
   chips.append(b);
 });
 /* show the first 6 builds; the rest open with one button (keeps the page shorter) */
-const WORK_FIRST = 6;
+const WORK_FIRST = small() ? 3 : 6;
 const showAllWork = () => { grid.classList.add('all'); const m = $('.work-more'); if (m) m.hidden = true; };
 D.PROJECTS.forEach((p, idx) => {
   const card = el('article', 'proj reveal' + (idx >= WORK_FIRST ? ' more' : '')); card.dataset.cat = p.cat;
@@ -361,8 +361,8 @@ ${f.get('msg')}` }) });
   const shots = D.VORTEX_SHOTS.concat(extra);
   const items = [];
   D.REELS.forEach(([f, t], i) => {
-    items.push({ html: `<img src="media/poster/${f}.jpg" alt="" draggable="false"><span>${t}</span>`, video: `media/reels/${f}.mp4`, title: t });
-    [shots[i * 2], shots[i * 2 + 1]].forEach(sh => sh && items.push({ html: `<img src="${S}${sh}.jpg" alt="" class="land" draggable="false">` }));
+    items.push({ html: `<img src="media/poster/${f}.webp" alt="" draggable="false" loading="lazy" decoding="async"><span>${t}</span>`, video: `media/reels/${f}.mp4`, title: t });
+    [shots[i * 2], shots[i * 2 + 1]].forEach(sh => sh && items.push({ html: `<img src="${S}${sh}.webp" alt="" class="land" draggable="false" loading="lazy" decoding="async">` }));
   });
   const wc = items.slice(0, 24).map(it => {
     const c = el(it.video ? 'button' : 'div', 'rwall-c' + (it.video ? ' is-reel' : ''), it.html);
@@ -445,7 +445,7 @@ lb.addEventListener('cancel', e => { e.preventDefault(); closeLb(); });
 /* ---------- AI AGENTS ---------- */
 const layer = $('#agents'), hud = $('#hud');
 const arrow = c => `<svg width="18" height="20" viewBox="0 0 18 20"><path d="M1 1l15 7-6.5 2L7 18z" fill="${c}" stroke="#070A16" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
-const agentCount = () => small() ? 3 : 8;
+const agentCount = () => small() ? 0 : 8;
 if ($('#agN')) $('#agN').textContent = D.AGENTS.length;
 $('#hudAvs').innerHTML = D.AGENTS.map(a => `<i style="background:${a.color}" title="${a.name}"></i>`).join('');
 let tasks = 0, paused = reduce;
@@ -455,7 +455,7 @@ const agents = D.AGENTS.map((a, i) => {
   return { ...a, node: n, x: innerWidth * (.15 + .7 * Math.random()), y: innerHeight * (.2 + .6 * Math.random()), i, timer: 0 };
 });
 // visual cards only, never headings, buttons or body text, so agents don't cover what people read
-const TARGETS = '.rwall-c, .vx-card, .proj, .flip, .sp';
+const TARGETS = '.rwall-c, .vx-card, .proj, .sp';
 const pickTarget = self => {
   // each agent takes its own element, away from where the other agents are
   const taken = new Set(agents.filter(o => o !== self && o.t).map(o => o.t));
@@ -544,7 +544,7 @@ const hi = el('div', 'hi', `
     <p class="hi-p" data-for="recruiter">Performance marketer with 6+ years in paid media and growth systems. Want the 1-minute tour?</p>
     <div class="hi-b"><button class="btn primary sm" type="button" data-hi="film">Watch the film</button><a class="btn ghost sm" href="#contact" data-hi="hire" data-for="client">Hire me</a><a class="btn ghost sm" href="${D.CONTACT.linkedin}" target="_blank" rel="noopener" data-for="recruiter">LinkedIn</a></div>
   </div>
-  <button class="hi-av" type="button" aria-label="Say hi"><img src="media/me/hanif-avatar.jpg" alt=""><span class="hi-on"></span></button>`);
+  <button class="hi-av" type="button" aria-label="Say hi"><img src="media/me/hanif-avatar.webp" alt=""><span class="hi-on"></span></button>`);
 document.body.append(hi);
 const openHi = o => hi.classList.toggle('open', o);
 $('.hi-av', hi).onclick = () => openHi(!hi.classList.contains('open'));
@@ -599,6 +599,94 @@ $$('.reveal').forEach(r => rio.observe(r));
   $$('#navMenu a').forEach(a => a.addEventListener('click', () => set(false)));
   document.addEventListener('click', e => { if (!nav.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
+})();
+
+
+/* ---------- SCROLL PROGRESS ---------- */
+(() => {
+  const pb = $('#prog'); if (!pb) return;
+  let q = false;
+  const up = () => { q = false; const h = document.documentElement.scrollHeight - innerHeight; pb.style.transform = `scaleX(${h > 0 ? clamp(scrollY / h) : 0})`; };
+  addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(up); } }, { passive: true }); up();
+})();
+
+/* ---------- HERO: "what do you need?" → WhatsApp ---------- */
+const waLink = t => `https://wa.me/${D.CONTACT.wa}?text=${encodeURIComponent(t)}`;
+(() => {
+  const host = $('#needChips'); if (!host) return;
+  const NEEDS = [
+    ['More leads', 'Hi Hanif, I need more leads for my business.'],
+    ['Personal brand', 'Hi Hanif, I want to grow my personal brand.'],
+    ['Real estate', 'Hi Hanif, I sell property and want more serious buyers and site visits.'],
+    ['Website', 'Hi Hanif, I need a website or landing page that gets enquiries.'],
+    ['CRM & follow-up', 'Hi Hanif, I need a CRM and follow-up so no lead is lost.'],
+  ];
+  host.innerHTML = NEEDS.map(([l, t]) => `<a class="need-chip" href="${waLink(t)}" target="_blank" rel="noopener">${l} <span aria-hidden="true">↗</span></a>`).join('');
+})();
+
+/* ---------- SECTORS ---------- */
+(() => {
+  const tabs = $('#sxTabs'), panel = $('#sxPanel'); if (!tabs) return;
+  const by = names => names.map(n => D.BRANDS.find(b => b.name === n)).filter(Boolean);
+  const SX = [
+    { k: 'Real estate', h: 'Serious buyers, not window-shoppers.', p: 'High-ticket property needs a different funnel: ads that filter for budget and intent, a site-visit booking flow, and follow-up until the deal closes.', pts: ['Lead ads that qualify by budget and location', 'Site-visit booking on WhatsApp', 'Follow-up on every enquiry until it closes'], brands: by(['Saquib Realtors']), img: 'media/shots/akbar-site.webp', cap: '', hideImg: true },
+    { k: 'Education', h: 'Students in, counsellors busy.', p: 'Study-abroad and training brands across India and the Gulf: lead campaigns per country and course, tracked landing pages and a CRM that routes every lead to the right branch.', pts: ['Meta & Google lead campaigns', 'Landing pages per course and country', 'Lead Ops CRM and WhatsApp follow-up'], brands: by(['Akbar Study Abroad', 'Akbar Academy', 'Akbar Training Center', 'Scholar Academy']), img: 'media/shots/akbar-site.webp', cap: 'Akbar Study Abroad website' },
+    { k: 'D2C & food', h: 'Creatives that sell, tested fast.', p: 'For product brands: test many creatives, keep the winners, and bring buyers back after the first order.', pts: ['UGC and creative testing', 'Campaign structure that scales', 'Post-purchase emails and offers'], brands: by(['Auroflair', 'Flavourzy']), img: 'media/shots/perfume-site.webp', cap: 'Luxury perfume brand website' },
+    { k: 'Travel & hospitality', h: 'Seasons that fill up early.', p: 'Umrah, tours, travel and catering: seasonal offers, group-package campaigns and fast replies on WhatsApp, because travellers book whoever answers first.', pts: ['Seasonal and group-package campaigns', 'Offer creatives', 'Fast enquiry handling on WhatsApp'], brands: by(['Akbar Umrah', 'Akbar Travels', 'Al Sabahat Tours', 'Allahrakha Catering']), img: 'media/poster/05-umrah-travel-winter.webp', cap: 'AdKaizen Reel on travel ads', tall: true },
+    { k: 'Personal brands', h: 'Get known for what you know.', p: 'For founders, coaches and experts: a clear point of view, Reels and carousels every week, and a simple site that turns followers into calls. I run the same system for my own brand, AdKaizen.', pts: ['Positioning and content pillars', 'Weekly Reels and carousels', 'Profile, site and DM flow that books calls'], brands: [], own: 'AdKaizen · my own brand', img: 'media/shots/adkaizen-cover.webp', cap: 'AdKaizen weekly Reel cover', tall: true },
+  ];
+  tabs.innerHTML = SX.map((x, i) => `<button type="button" role="tab" class="sx-tab" aria-selected="${i === 0}" data-i="${i}">${x.k}</button>`).join('');
+  const show = i => {
+    const x = SX[i];
+    $$('.sx-tab', tabs).forEach(b => b.setAttribute('aria-selected', +b.dataset.i === i));
+    const chips = x.brands.map(b => `<span class="sx-brand" style="--bc:${b.color}"><i>${b.ini}</i>${b.name}<small>${b.sector}</small></span>`).join('') || (x.own ? `<span class="sx-brand" style="--bc:#2F6BFF"><i>AK</i>${x.own}</span>` : '');
+    panel.innerHTML = `<div class="sx-copy"><h3>${x.h}</h3><p>${x.p}</p><ul>${x.pts.map(t => `<li>${t}</li>`).join('')}</ul>
+      <p class="mono sx-lab">${x.brands.length ? 'WORKED WITH' : 'PROOF'}</p><div class="sx-brands">${chips}</div>
+      <a class="btn primary" href="${waLink(`Hi Hanif, I'm in ${x.k.toLowerCase()} and want to grow. Can we talk?`)}" target="_blank" rel="noopener">Talk about ${x.k.toLowerCase()} ↗</a></div>
+      ${x.hideImg ? `<div class="sx-shot sx-empty"><b>${x.brands[0] ? x.brands[0].ini : ''}</b><span>${x.brands[0] ? x.brands[0].name : ''}</span><small>${x.brands[0] ? x.brands[0].sector : ''}</small></div>` : `<figure class="sx-shot${x.tall ? ' tall' : ''}"><img src="${x.img}" alt="${x.cap}" loading="lazy" decoding="async"><figcaption class="mono">${x.cap}</figcaption></figure>`}`;
+    panel.classList.remove('sx-in'); void panel.offsetWidth; panel.classList.add('sx-in');
+  };
+  tabs.addEventListener('click', e => { const b = e.target.closest('.sx-tab'); if (b) show(+b.dataset.i); });
+  show(0);
+})();
+
+/* ---------- GROWTH PLAN QUIZ ---------- */
+(() => {
+  const q = $('#quiz'); if (!q) return;
+  const QS = [
+    ['Who are you?', ['A business', 'A personal brand (founder, coach, expert)', 'A high-ticket seller (real estate, education, luxury)']],
+    ['What do you want most?', ['More enquiries', 'Close more of my leads', 'Get known in my field']],
+    ['Monthly ad budget?', ['Under ₹50k', '₹50k – ₹2 lakh', '₹2 lakh+', 'Not sure yet']],
+  ];
+  const PLANS = [
+    { n: 'The Lead Engine', s: ['Meta & Google lead campaigns aimed at buyers, not browsers', 'A landing page built to convert', 'Tracking so you see cost per real lead'] },
+    { n: 'The Closer', s: ['A CRM so every lead has an owner', 'WhatsApp follow-up that runs on its own', 'A weekly report: which ad brought which sale'] },
+    { n: 'The Brand Builder', s: ['Your positioning and 3–4 content pillars', 'Reels and carousels every week', 'A profile and site that turn followers into calls'] },
+  ];
+  let step = 0; const ans = [];
+  const render = () => {
+    if (step < QS.length) {
+      const [h, opts] = QS[step];
+      q.innerHTML = `<div class="qz-top mono"><span>STEP ${step + 1} OF 3</span><span class="qz-bar"><i style="width:${(step / 3) * 100}%"></i></span></div>
+        <h3>${h}</h3><div class="qz-opts">${opts.map((o, i) => `<button type="button" class="qz-opt" data-i="${i}">${o}</button>`).join('')}</div>
+        ${step ? '<button type="button" class="qz-back mono">← BACK</button>' : ''}`;
+      return;
+    }
+    const plan = PLANS[ans[1]];
+    const extra = ans[0] === 2 ? 'Plus a site-visit or call booking flow for high-ticket buyers.' : ans[0] === 1 ? 'Built around you as the face of the brand.' : 'Built around your offer and your best customers.';
+    const budget = QS[2][1][ans[2]];
+    const msg = `Hi Hanif, I took your growth plan quiz.\n\nI am: ${QS[0][1][ans[0]]}\nI want: ${QS[1][1][ans[1]]}\nBudget: ${budget}\nMy plan: ${plan.n}\n\nCan we talk?`;
+    q.innerHTML = `<div class="qz-top mono"><span>YOUR PLAN</span><span class="qz-bar"><i style="width:100%"></i></span></div>
+      <h3 class="qz-res">${plan.n}</h3><ol class="qz-steps">${plan.s.map(t => `<li>${t}</li>`).join('')}</ol><p class="qz-x">${extra}</p>
+      <div class="cta-row"><a class="btn primary" href="${waLink(msg)}" target="_blank" rel="noopener" data-track="quiz_whatsapp">Send my plan on WhatsApp ↗</a><button type="button" class="btn ghost qz-again">Start again</button></div>`;
+  };
+  q.addEventListener('click', e => {
+    const o = e.target.closest('.qz-opt');
+    if (o) { ans[step] = +o.dataset.i; step++; track('quiz_step', { step }); render(); return; }
+    if (e.target.closest('.qz-back')) { step--; render(); return; }
+    if (e.target.closest('.qz-again')) { step = 0; ans.length = 0; render(); }
+  });
+  render();
 })();
 
 /* ---------- SPOTLIGHT CARD (React Bits style) on the work cards ---------- */
