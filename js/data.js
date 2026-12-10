@@ -55,6 +55,7 @@ BRANDS: [
   { ini: 'AU', name: 'Akbar Umrah', color: '#059669', look: 'serif', site: '', sector: 'Pilgrimage travel', did: ['Meta & Google Ads', 'Lead generation', 'Seasonal campaigns'] },
   { ini: 'AT', name: 'Akbar Travels', color: '#2563EB', look: 'bold', site: '', sector: 'Travel & tourism', did: ['Paid social', 'Offer creatives', 'Lead handling'] },
   { ini: 'AA', name: 'Akbar Academy', color: '#0EA5E9', look: 'caps', site: 'akbaracademy.com', sector: 'Aviation academy', did: ['Multi-country lead campaigns', 'Google Business profiles', 'WhatsApp follow-ups'] },
+  { ini: 'SR', name: 'Saquib Realtors', color: '#0F766E', look: 'serif', site: '', sector: 'Real estate · UAE', did: ['Real estate marketing'] },
   { ini: 'AF', name: 'Auroflair', color: '#A855F7', look: 'serif', site: '', sector: 'D2C · perfume', did: ['UGC creative testing', 'CBO campaign structure', 'Post-purchase email flow'] },
   { ini: 'ST', name: 'Al Sabahat Tours', color: '#D97706', look: 'caps', site: '', sector: 'Tours & travel', did: ['Group package campaigns', 'Creatives', 'Lead forms'] },
   { ini: 'FZ', name: 'Flavourzy', color: '#EA580C', look: 'bold', site: '', sector: 'Food · D2C', did: ['Social media', 'Ad creatives', 'Online sales push'] },
